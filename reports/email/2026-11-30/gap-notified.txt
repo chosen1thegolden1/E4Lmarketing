@@ -1,0 +1,1 @@
+2026-11-30: DMed Chosen (U0316M6J5MM). Students token returns 401 "Invalid Private Integration token"; Agency (cVjZYdYSOnOs4rZPrzcs) has no GHL_SERVICES_TOKEN. Report withheld as broken; not published, not sent to Daniel.
