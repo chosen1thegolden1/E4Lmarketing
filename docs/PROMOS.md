@@ -142,6 +142,12 @@ Without these the emails have nothing to point at:
 - **"Black Friday Vault sends."** The Nov 22 cadence note and the Nov 23 report both mention them. No Vault row exists here, so nothing sold it. joine4l.com/vault returned no response on 2026-11-24. Asked Chosen whether the Vault is the monthly product, and if so for its price, discount, window, list and checkout.
 - **Monthly product:** asked again.
 
+### Status, 2026-12-01 (Tuesday writer)
+
+- **The Vault sale closed 11:59 PM PT Mon Nov 30.** Nothing is live for the week of Dec 7 or Dec 14, so that batch carries no promo and no deadline. **joineat4life.com/vault still shows the Black Friday sale** ("Gone at 11:59 PM Pacific on Cyber Monday") on Dec 1; no email links to it. Both LIVE rows above should move to Past promos (Vault: ran, Nov 27–30; Black Friday course/book: not run) once Chosen confirms, with what the Vault actually sold.
+- **Monthly product:** Chosen's Nov 30 Slack lists "Vault (Monthly $19.99)" as a student offer. Asked whether that is the monthly product, and for the discount, window, list and checkout URL. Until there is a row here, nothing sells it.
+- **The course:** the same message lists "Course ($1999)". Still no sales page URL, so the queued course email is held again.
+
 ---
 
 ## Past promos
