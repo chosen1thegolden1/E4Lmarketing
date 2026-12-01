@@ -82,7 +82,7 @@ That one sentence is worth more than any ad you'll buy this year.
 
 That's not me being sentimental. In September, American Express asked 1,008 people how they choose a small business.
 
-The top answer, at 65%: a recommendation from friends and family.
+The top answer, at **65%**: a recommendation from friends and family.
 
 Customer reviews came second, at 45%. Social media posts came third.
 
@@ -92,7 +92,7 @@ Here's the part that should bug you a little. 👀
 
 Those conversations happen when you're not in the room. And the person who heard your name still has to find you.
 
-They look you up. They read what strangers said. Then they call, or they don't.
+They look you up. They read what strangers said. Then they call, or they *don't*.
 
 **Reviews are just word of mouth that strangers can read.**
 
@@ -163,7 +163,7 @@ Scroll your texts, your invoices or your booking app. Five people you haven't se
 
 Some won't. That's fine.
 
-The ones who do were always coming back. They just needed somebody to ask.
+The ones who do were always coming back. They just needed somebody to *ask*.
 
 Five by hand is easy. Every one of them, every month, is where it falls apart, because you're busy doing the actual work.
 
@@ -187,9 +187,9 @@ P.S. Start with the one who makes you feel the most guilty. 😂
 
 ## A3 — Friday
 
-**Subject:** What actually made you money this year?
+**Subject:** Busy all year. Did it pay?
 
-**Preview text:** Not what kept you busy. Twenty minutes and a legal pad.
+**Preview text:** Three questions and a legal pad. Question 2 stings.
 
 **Reader:** A-2 (busy all year, not sure it paid) · **Angle:** Miyagi (twenty minutes, three questions) · **Spoke:** front end → the call
 
@@ -203,7 +203,7 @@ A legal pad. Coffee. Phone face down.
 Three questions.
 
 1. What actually made you money this year?
-Not what kept you busy. What paid. The service, the kind of customer, the month that surprised you.
+Not what kept you busy. What *paid*. The service, the kind of customer, the month that surprised you.
 
 2. What cost you money you'll never see on a statement?
 The calls nobody picked up. The quotes nobody followed up on. The regulars who stopped coming in.
@@ -261,7 +261,7 @@ Here's what usually pulls you back in.
 
 Somebody wants a price. Somebody wants to book. Somebody has a question that takes thirty seconds to answer and an hour to stop thinking about.
 
-None of that needs you. It needs an answer.
+None of that needs you. It needs an *answer*.
 
 **You didn't start a business to be on call for it seven days a week.**
 
@@ -300,20 +300,15 @@ P.S. Put the phone in another room for one hour tonight. Then hit reply and tell
 ```
 Yo [First Name],
 
-You know what keeps somebody hitting "play again" at
-2am better than any marketing professor alive.
+You know what keeps somebody hitting "play again" at 2am better than any marketing professor alive.
 
-You've been studying it for years. The reward. The streak.
-The "one more round."
+You've been studying it for years. The reward. The streak. The "one more round."
 
 People told you that was wasting time. 🎮
 
-Here's what's crazy. You can build a game now just by
-describing it.
+Here's what's crazy. You can build a game now just by describing it.
 
-Open Claude. Say "make me a spin-the-wheel game for a
-coffee shop. Customers spin once a day and win a free
-cookie or 10% off."
+Open Claude. Say "make me a spin-the-wheel game for a coffee shop. Customers spin once a day and win a free cookie or 10% off."
 
 It builds it. Playable. Right there in the chat.
 
@@ -321,48 +316,37 @@ It builds it. Playable. Right there in the chat.
 
 *That's the real game Claude built from that sentence. It spins, and it only lets you play once a day.*
 
-And OpenAI's Astra has been out since September.
-People are already posting whole games they built with it.
+And OpenAI's Astra has been out since September. People are already posting whole games they built with it.
 
 Now picture it.
 
-A QR code on the counter. You scan it while you wait for
-your latte. Thirty seconds of a game. You win a cookie.
+A QR code on the counter. You scan it while you wait for your latte. Thirty seconds of a game. You win a cookie.
 
 You're coming back tomorrow to spin again. Aren't you? 😏
 
-THAT is marketing. And you already understand it better
-than the coffee shop owner does.
+THAT is marketing. And you already understand it better than the coffee shop owner does.
 
-Businesses pay for this. Our agency's interactive quiz
-pages start at $500 a month. A quiz is just a game with a
-coupon at the end.
+Businesses pay for this. Our agency's interactive quiz pages start at $500 a month. A quiz is just a game with a coupon at the end.
 
 ONE coffee shop. Every month.
 
-Remember when people said gaming would never pay? People
-laughed.
+Remember when people said gaming would never pay? They laughed.
 
 Then it stopped being funny.
 
 **Build the game. Put a business inside it.**
 
-You can do it from the same chair you've been gaming in.
-I'm not even playing. Same chair.
+You can do it from the same chair you've been gaming in. I'm not even playing. Same chair.
 
-The door is open RIGHT now. The tools are this new, and
-the coffee shop on your corner has never heard of them.
+The door is open RIGHT now. The tools are this new, and the coffee shop on your corner has never heard of them.
 
 I believe you can do this. I believe it because I was you.
 
-The book shows you how to pick ONE skill and get paid for
-it inside 90 days.
+The book shows you how to pick ONE skill and get paid for it inside 90 days.
 
 👉 Get From Xbox to Executive: (LINK: https://joineat4life.com/xboxtoexec?utm_source=email&utm_medium=student&utm_campaign=S1-2026-12-07)
 
-Holla Back – Get ya Dolla Back. ✊🏾
-Sebastian
-Eat 4 Life
+Holla Back – Get ya Dolla Back. ✊🏾 Sebastian Eat 4 Life
 
 P.S. Everybody who said you "wasted" your summer gaming is about to see the best coupon in town. Made by you. 💪🏾
 ```
@@ -374,7 +358,7 @@ P.S. Everybody who said you "wasted" your summer gaming is about to see the best
 
 ## S2 — Wednesday
 
-**Subject:** You don't need a laptop to start
+**Subject:** Still waiting on a real setup?
 
 **Preview text:** The thing in your hand right now is enough for the first one.
 
@@ -401,7 +385,7 @@ Here's what that phone can already do.
 Open ChatGPT. Describe the shop, the deal and the vibe. You get a flyer they'd actually post.
 
 2. Write a week of their posts.
-Same app. "Write five short Instagram captions for a barbershop's Saturday walk-ins." Done.
+Same app. "Write five short Instagram captions for a barbershop's Saturday walk-ins." Done. ✅
 
 3. Send the DM.
 To the shop. "Made this for you. It's free. Want more?"
@@ -410,7 +394,7 @@ That's the whole first move. From the bus. From your break. From the couch at 10
 
 **The first business you help won't care what you made it on. They'll care that it's good and it's done.**
 
-Get the gear later. Start with what's already in your hand.
+Get the gear later. Start with what's *already in your hand*.
 
 The book shows you which of the five jobs to pick first, and how to find the one business that needs it.
 
@@ -430,9 +414,9 @@ P.S. Screenshot the first thing you make. You'll want it later.
 
 ## S3 — Friday
 
-**Subject:** Somebody at your holiday party runs a business
+**Subject:** Don't ask them "how's business?"
 
-**Preview text:** Your uncle. Your mom's friend. Ask them one question.
+**Preview text:** Somebody at your holiday party runs one. Ask this instead.
 
 **Reader:** S-A (heading to a holiday party) · **Angle:** Miyagi (one question to ask) · **Spoke:** front end → the book
 
@@ -493,9 +477,9 @@ P.S. And when somebody asks "so what are you doing now?" you've got an answer: "
 
 ## S-SUN — Sunday
 
-**Subject:** You took one L. That's not the end of the game.
+**Subject:** One L and you uninstalled?
 
-**Preview text:** Nobody uninstalls after one lost round. So why'd you quit this?
+**Preview text:** You'd never do that in a game. So why'd you do it here?
 
 **Reader:** S-C (tried, took an L, quit) · **Angle:** Paradigm Shift (tilt: one round, not the verdict) · **Spoke:** front end → the book
 
@@ -520,7 +504,7 @@ In From Xbox to Executive I call it tilt.
 
 Every no is a lost round. You shake it off. You queue the next one.
 
-**A no isn't a verdict on you. It's one round.**
+**A no isn't a verdict on you. It's *one round*.**
 
 Nobody got good at anything without losing a lot of rounds first. 💯
 
@@ -528,7 +512,7 @@ So here's the Sunday move.
 
 Think of the last thing you quit after one L.
 
-Write down the next round. Just the next one. Not the whole season.
+Write down the next round. Just the next one. Not the whole season. 🎯
 
 The book shows you how to pick ONE skill and get paid for it inside 90 days, and what to do with the first no.
 
@@ -538,7 +522,7 @@ Holla Back – Get ya Dolla Back. ✊🏾
 Sebastian
 Eat 4 Life
 
-P.S. I gotta question: what's the last thing you quit after one round? Hit reply. No judgment.
+P.S. I got a question: what's the last thing you quit after one round? Hit reply. No judgment.
 ```
 
 *Notes:* Pinned to a Sunday send (Sun Dec 13). Not seasonal. Tilt control is the story bank (X2E Ch. 2: "every no is a lost round; shake it off, queue the next one"). "Nobody got good at anything without losing a lot of rounds first" is opinion. **The P.S. is where Chosen's owed "I'll go first" (Oct 21) would fit, if he gives a true thing he finished or quit and came back to (see Promises). The writer did not invent one.** No price, no income claim. Emoji: 🎮 💯 👉 ✊🏾 = four.
