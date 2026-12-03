@@ -38,6 +38,8 @@ TIME-SENSITIVE: A1 quotes the Amex study (Nov 12) and says "this month" (Decembe
 
 ## ⚠️ Things to settle before this sends
 
+- **Swaps by Chosen, 2026-12-03 (his GO came with them):** Sun agency is now the flu email (was the bench B1), and Wed students is now Vice City (was the bench B2). The old Sunday-off and real-setup emails moved to the bench as B3/B4 with their own UTMs.
+
 **1. A2 says "That's the part we set up"** about texting past customers who stopped coming in. e4lagency.com lists "Retention" and "sequences that follow up until they book," and Chosen approved a similar line in A1 for Nov 30 with GO on Nov 27. Confirm it still stands for lapsed customers, or the editor trims that sentence to the call offer only.
 
 **2. The "I'll go first" promise (S2, Oct 21) is still owed, seven weeks now.** S-SUN ("what's the last thing you quit after one round?") is the natural place for it. Nothing in this batch claims to pay it. See Promises below.
@@ -235,7 +237,7 @@ P.S. Keep the legal pad. Next December, you'll want to read it.
 
 ---
 
-## A-SUN — Sunday
+### B3 — agency, Sunday off (was A-SUN; swapped out by Chosen 2026-12-03)
 
 **Subject:** When did you last take a whole Sunday off?
 
@@ -273,7 +275,7 @@ So your Sunday can be yours, and they still get an answer.
 
 Twenty minutes, on a weekday, and I'll show you how it'd work for your shop.
 
-👉 Book a call: (LINK: https://api.leadconnectorhq.com/widget/bookings/cs-game-plan-call?utm_source=email&utm_medium=agency&utm_campaign=ASUN-2026-12-07)
+👉 Book a call: (LINK: https://api.leadconnectorhq.com/widget/bookings/cs-game-plan-call?utm_source=email&utm_medium=agency&utm_campaign=B3-2026-12-07)
 
 Sebastian
 Eat 4 Life
@@ -356,7 +358,7 @@ P.S. Everybody who said you "wasted" your summer gaming is about to see the best
 
 ---
 
-## S2 — Wednesday
+### B4 — student, the real setup (was S2; swapped out by Chosen 2026-12-03)
 
 **Subject:** Still waiting on a real setup?
 
@@ -398,7 +400,7 @@ Get the gear later. Start with what's *already in your hand*.
 
 The book shows you which of the five jobs to pick first, and how to find the one business that needs it.
 
-👉 Get From Xbox to Executive: (LINK: https://joineat4life.com/xboxtoexec?utm_source=email&utm_medium=student&utm_campaign=S2-2026-12-07)
+👉 Get From Xbox to Executive: (LINK: https://joineat4life.com/xboxtoexec?utm_source=email&utm_medium=student&utm_campaign=B4-2026-12-07)
 
 Holla Back – Get ya Dolla Back. ✊🏾
 Sebastian
@@ -532,7 +534,7 @@ P.S. I got a question: what's the last thing you quit after one round? Hit reply
 
 # Bench — swaps, not scheduled
 
-### B1 — agency, the flu
+## A-SUN — Sunday
 
 **Reader:** A-1 (owner who is the only door into the business) · **Angle:** Paradigm Shift · **Spoke:** front end → the call
 
@@ -571,7 +573,7 @@ That's what we install. In your accounts, not ours, with a named person on our t
 
 Twenty minutes and I'll show you what it'd look like for your shop.
 
-👉 Book a call: (LINK: https://api.leadconnectorhq.com/widget/bookings/cs-game-plan-call?utm_source=email&utm_medium=agency&utm_campaign=B1-2026-12-07)
+👉 Book a call: (LINK: https://api.leadconnectorhq.com/widget/bookings/cs-game-plan-call?utm_source=email&utm_medium=agency&utm_campaign=ASUN-2026-12-07)
 
 Sebastian
 Eat 4 Life
@@ -585,7 +587,7 @@ P.S. Flu season is real. Wash your hands. 😂
 
 ---
 
-### B2 — student, Vice City
+## S2 — Wednesday
 
 **Reader:** S-B (three weeks into GTA 6, has never done this) · **Angle:** Correlation (the fake ads → the real taco truck) · **Spoke:** front end → the book
 
@@ -622,7 +624,7 @@ So here's the deal. Play tonight. But give the first hour to one thing: one prom
 
 The book shows you how to pick ONE skill and get paid for it inside 90 days.
 
-👉 Get From Xbox to Executive: (LINK: https://joineat4life.com/xboxtoexec?utm_source=email&utm_medium=student&utm_campaign=B2-2026-12-07)
+👉 Get From Xbox to Executive: (LINK: https://joineat4life.com/xboxtoexec?utm_source=email&utm_medium=student&utm_campaign=S2-2026-12-07)
 
 Holla Back – Get ya Dolla Back. ✊🏾
 Sebastian
