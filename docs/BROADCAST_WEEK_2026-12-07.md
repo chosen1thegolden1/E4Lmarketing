@@ -675,3 +675,21 @@ To run Fri 2026-12-04 (send dates Dec 7 / Dec 9 / Dec 11 / Dec 13). Re-fetch eve
 | PROMOS | `docs/PROMOS.md` | Nothing live. If Chosen adds a row before Friday, it needs its own emails; nothing here borrows its deadline. |
 
 **Relative dates on the send day:** A1 "this month" = December. A2 "before the year ends" and A3 "this weekend" (Sat–Sun Dec 12–13) hold on Wed Dec 9 and Fri Dec 11. S3 "this month" = December. A-SUN "tonight" and S-SUN "Sunday" are pinned to Sun Dec 13. B2 "since November 19" holds on any day. No deadline anywhere.
+
+### Results, Fri 2026-12-04 (Friday routine)
+
+Every Source line re-fetched at the primary page. **No copy changed. No email swapped.**
+
+| Email | Checked | Result |
+|---|---|---|
+| A1 | americanexpress.com Shop Small study (200) | Still dated November 12, 2026. "Recommendations from friends and family… (65%), followed by customer reviews (45%)" verbatim. Teneo survey Sept 9–11, 2026, 1,008 U.S. adults. Holds. |
+| A1, A2, A-SUN, B3, S1 | e4lagency.com (200) | "Every call, even the 7pm one"; "reply in under 60 seconds, then gets followed up until they book"; "named human on our team supervising it"; "your accounts, not ours"; "Retention" listed; Quiz Funnel Pages "Flat monthly from $500 /mo". All still on the page. |
+| S1 | OpenAI community thread 1394945 (200; slug now `…share-your-gpt-6-builds…`, old link redirects) | "GPT-6 Astra, our most intelligent model yet, is now available"; SCRAPLINE still in the thread. "Has been out since September" holds. S1 does not link it. |
+| S2 | Rockstar Newswire ak3ak31a49a221 (200) | "will now release on Thursday, November 19, 2026." "Out since November 19" holds on Wed Dec 9. |
+| All agency | Booking widget cs-game-plan-call (200) | Loads. |
+| All student | joineat4life.com/xboxtoexec (200) | Loads, From Xbox to Executive book page. No email states a price. |
+| A1 | Amex link with UTM (200) | Loads. |
+
+**Relative dates on the send day:** A1 "this month" / "this week" / "this year" read right on Mon Dec 7. A2 "this year", "before the year ends" right on Wed Dec 9. S2 "play tonight" is a Wed Dec 9 instruction, fine. A3 "this weekend" = Sat–Sun Dec 12–13 from Fri Dec 11. S3 "this month" = December. A-SUN and S-SUN pinned to Sun Dec 13. **No deadline in any email; nothing expires before its send.** `PROMOS.md` unchanged since Dec 1, nothing live.
+
+**Open, not blocking the load:** S1's image must be uploaded to GHL Media and its `src` swapped, or it arrives blank (SCHEDULE.md checklist).
