@@ -148,6 +148,13 @@ Without these the emails have nothing to point at:
 - **Monthly product:** Chosen's Nov 30 Slack lists "Vault (Monthly $19.99)" as a student offer. Asked whether that is the monthly product, and for the discount, window, list and checkout URL. Until there is a row here, nothing sells it.
 - **The course:** the same message lists "Course ($1999)". Still no sales page URL, so the queued course email is held again.
 
+### Status, 2026-12-08 (Tuesday writer)
+
+- **Nothing is live for the week of Dec 14**, and nothing spans into Dec 21. The batch carries no promo and no deadline.
+- **Christmas sale.** Daniel asked Chosen for "Christmas sale dates" in Slack on Dec 7. No row exists here, so nothing sells one. If there is a Christmas sale, it belongs to the week of Dec 21 batch, written **Tue Dec 15**: it needs the offer, the window, the list and a working checkout by then.
+- **Vault monthly is live at its normal price** (Daniel, Dec 2: joineat4life.com/vault and joineat4life.com/monthly-checkout, $19.99/month). Asked whether that is "the monthly product", and what the discount, window and list are. Until there is a row, no email sells it.
+- **The Vault Black Friday sale sold nothing real** (Daniel, Dec 2: "no real orders came in (Nov 27–30), only your 2 test orders"). Both LIVE rows above should move to Past promos once Chosen confirms.
+
 ---
 
 ## Past promos
