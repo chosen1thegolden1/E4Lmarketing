@@ -24,6 +24,7 @@ TIME-SENSITIVE: A1 and B1 quote Adobe's Cyber Monday numbers and say "Cyber Mond
 - **Student, one seasonal email: S-SUN (Sun Dec 20).** "This time next year": `seasons.md` says that in December it isn't a cliché because the reader is already doing the arithmetic. No holiday named, no offer, no deadline.
 - **Same season, two different emails:** the owner is deciding what his shop says while he's gone; the student is deciding where he'll be twelve months from now. Nothing is split across lists.
 - **No Christmas Day or New Year's Day slot falls in this week.** Nothing is skipped; all eight slots are written.
+- **Editor check, Tue Dec 8:** dates recomputed with `date -d` (Christmas Eve Thu Dec 24, Christmas Day Fri Dec 25, New Year's Day Fri Jan 1, 2027; none falls Mon Dec 14 to Sun Dec 20). One seasonal email per list confirmed (A3, S-SUN). No "Happy [holiday]" subject, no holiday emoji, no sale, discount or deadline in any email. `PROMOS.md` has no live row for Dec 14–20, and nothing here implies one.
 
 **PROMO. No promo ships in this batch, and no email carries a deadline.** `docs/PROMOS.md`:
 - **No live row covers Dec 14–20 or spans into Dec 21.** The Vault Black Friday sale closed 11:59 PM PT Mon Nov 30 (Daniel, Dec 2: no real orders, only test buys). The Black Friday course/book row never ran.
@@ -84,7 +85,7 @@ Is your name on it? 👀
 
 Here's why I'm asking.
 
-On Cyber Monday, Nov 30, Adobe tracked shopping across U.S. retail sites. Visits that came from AI tools were up **91%** from a year earlier.
+On Cyber Monday, Nov 30, Adobe tracked shopping across U.S. retail sites. Visits that came from AI tools were up 91% from a year earlier.
 
 And those shoppers bought at a **72% higher rate** than everybody else.
 
@@ -120,7 +121,7 @@ P.S. Do it on your phone, not your desk. That's where your customer is asking. �
 
 **Subject:** What do you say after "that's too expensive"?
 
-**Preview text:** Most owners drop the price. Here's what to say instead.
+**Preview text:** Most owners knock some off. That's the expensive answer.
 
 **Reader:** A-1 (owner who hears "too expensive" and blinks) · **Angle:** Miyagi (what to say after the no) · **Spoke:** front end → the call
 
@@ -137,9 +138,9 @@ Most owners do one of two things. They knock some off. Or they go quiet and let 
 
 Both cost you.
 
-I worked a sales floor for a long time. People had questions all day, and price was always one of them.
+I worked a sales floor. People had questions all day, and price was always one of them.
 
-Here's what I learned. When somebody says "too expensive," they usually mean "I don't see it yet."
+Here's what I learned. When somebody says "too expensive," they usually mean "*I don't see it yet*."
 
 So don't defend the number. Show them the thing.
 
@@ -153,7 +154,9 @@ Not "premium materials." "This one's still going to look right in five years."
 
 **A discount says your price was wrong. An example says it was worth it.**
 
-Here's the hard part. A lot of "too expensive" happens before anybody calls you. They're on your site at 9pm, they have a question, nobody answers, and they go find somebody cheaper.
+Here's the hard part. A lot of "too expensive" happens before anybody calls you.
+
+They're on your site at 9pm with a question. Nobody answers. They go find somebody cheaper.
 
 That one we can fix. Every message gets a reply in under 60 seconds, and a named person on our team watches it.
 
@@ -175,7 +178,7 @@ P.S. Write your example down before your next quote. You won't think of it on th
 
 ## A3 — Friday
 
-**Subject:** Closing for the holidays? Fix this before you lock up.
+**Subject:** Does Google know you're closing?
 
 **Preview text:** Somebody's calling you on December 26. What do they hear?
 
@@ -188,11 +191,13 @@ Next week a lot of shops close a day or three. Maybe yours.
 
 Good. You earned it.
 
-But somebody is going to call you anyway. A pipe bursts. A gift card needs using. Somebody's got money to spend and a day off to spend it.
+But somebody is going to call you anyway.
+
+A pipe bursts. A gift card needs using. Somebody's got money to spend and a day off to spend it.
 
 They look you up. Google says you're open.
 
-They call. Your voicemail says "we'll get right back to you."
+They call. Your voicemail says "*we'll get right back to you*."
 
 You don't. Because you're on your couch, like you should be. 😅
 
@@ -214,7 +219,9 @@ Say the day you're back, and the best way to reach you till then.
 
 That's it. Now the Dec 26 caller knows when to come back, instead of finding somebody else.
 
-Or, if you'd rather they just get answered, that's what we install. Every missed call and text gets a reply in under 60 seconds, then follow-up until they book. Even while you're off.
+Or, if you'd rather they just get answered, that's what we install.
+
+Every missed call and text gets a reply in under 60 seconds, then follow-up until they book. Even while you're off.
 
 Twenty minutes, after the holidays, and I'll show you.
 
@@ -247,7 +254,7 @@ Quick Sunday one.
 
 Think back to your very first customer.
 
-Not your biggest. Your first. 🙏
+Not your biggest. Your *first*. 🙏
 
 You probably still remember their name. Maybe what they bought. Maybe how nervous you were when you handed them the bill.
 
@@ -255,7 +262,7 @@ They didn't know if you were any good. Nobody did. Not even you.
 
 They said yes anyway.
 
-Mine was a pizza shop on Melrose. No pitch deck. A conversation over dinner, and somebody who decided to trust me.
+Mine was a pizza shop on Melrose. A conversation over dinner, and somebody who decided to trust me.
 
 **Everything you've built since is you trying to deserve more customers like that one.**
 
@@ -293,7 +300,7 @@ P.S. Hit reply and tell me who it was. I read them.
 
 **Subject:** No camera. No actors. Still a video ad.
 
-**Preview text:** Our mascot was made with AI. So can their next ad.
+**Preview text:** One product photo. That's the whole shoot.
 
 **Reader:** S-D (tried something and got a little traction, wants more) · **Angle:** Results → Best Way Without · **Spoke:** front end → the book
 
@@ -328,7 +335,7 @@ Need a script? Ask Claude. "Write a 15-second ad for small-batch hot sauce. Funn
 
 No film crew. No location. No 5am call time. 🎬
 
-And businesses pay for this every month. Our agency's video service, a steady stream of short-form ads and content for a business, starts at $497 a month.
+And businesses pay for this every month. Our agency's video service starts at $497 a month.
 
 ONE business. Every month.
 
@@ -379,17 +386,21 @@ Here's mine.
 
 I was 16. The tournament said Philly.
 
-It was in Delaware. 💀
+It was in *Delaware*. 💀
 
 First time out of Connecticut. First time through Penn Station. And one rule from my pops: be home by Sunday, 7pm.
 
-Think about what a 16-year-old had to figure out to make that work. Trains. Money. Directions. Getting to a state I didn't even know I was going to. And back, on time.
+Think about what a 16-year-old had to figure out to make that work.
+
+Trains. Money. Directions. Getting to a state I didn't even know I was going to. And back, on time.
 
 Nobody taught me any of that. I wanted it bad enough to figure it out.
 
 You've done your own version. Saved up for something. Learned a game nobody explained. Stayed up till 3 to get it right.
 
-**That's the exact muscle it takes to land your first client. You already have it. You just pointed it at a game.**
+**That's the exact muscle it takes to land your first client.**
+
+You already have it. You just pointed it at a game.
 
 Point it somewhere that pays.
 
@@ -440,7 +451,7 @@ I didn't know it then, but that grind was training me for everything after the g
 
 Here's what I wish somebody told 16-year-old me.
 
-You're already trading hours for the thing you love. That's the deal most people take their whole life.
+You're already trading hours for the thing you love. That's the deal most people take their *whole life*.
 
 **What if the thing you love paid you, instead of the other way around?**
 
@@ -450,7 +461,9 @@ One business near you needs posts, a flyer, a video. You can make those on the p
 
 ONE business. That's the start.
 
-From Xbox to Executive is $9.95. Less than a month of most game subscriptions. Chapter 1 is the five jobs every business needs done. Chapter 3 is how to get paid for one inside 90 days.
+From Xbox to Executive is $9.95. Less than a month of most game subscriptions.
+
+Chapter 1 is the five jobs every business needs done. Chapter 3 is how to get paid for one inside 90 days.
 
 👉 Get From Xbox to Executive: (LINK: https://joineat4life.com/xboxtoexec?utm_source=email&utm_medium=student&utm_campaign=S3-2026-12-14)
 
@@ -468,9 +481,9 @@ P.S. Who else had a job JUST to pay for their gaming? Hit reply. I want to hear 
 
 ## S-SUN — Sunday
 
-**Subject:** Where will you be this time next year?
+**Subject:** Same couch next December?
 
-**Preview text:** Same couch, same job? Or one client in?
+**Preview text:** The next 52 weeks pass either way.
 
 **Reader:** S-C (tried, quit, counting the year) · **Angle:** Paradigm Shift (this time next year) — **seasonal** · **Spoke:** front end → the book
 
@@ -485,7 +498,7 @@ Picture this exact Sunday, a year from now. 👀
 
 Where are you?
 
-Same job. Same couch. Same "I'll start in January."
+Same job. Same couch. Same "*I'll start in January*."
 
 Or one business paying you for one thing you're good at.
 
@@ -509,7 +522,7 @@ Holla Back – Get ya Dolla Back. ✊🏾
 Sebastian
 Eat 4 Life
 
-P.S. Hit reply with the one thing. I'll hold you to it next December. 💪🏾
+P.S. Hit reply with the one thing. 💪🏾
 ```
 
 *Notes:* **The week's one seasonal student email**, pinned to **Sun Dec 20**: "a few days before Christmas" (Dec 25 is five days later); "52 weeks away" = Sun Dec 19, 2027, calendar arithmetic. No holiday emoji, no offer, no deadline. "Both of those futures take the same 52 weeks" is opinion. **The P.S. "I'll hold you to it next December" is a new promise; it goes in `PROMISES_OWED.md` only if Chosen approves it, because a writer a year from now would have to honor it. Editor: if he doesn't, cut the second sentence.** $9.95 and chapter 3: joineat4life.com/xboxtoexec, read 2026-12-08. No income claim. Emoji: 👀 🎯 👉 ✊🏾 💪🏾 = five.
@@ -523,7 +536,7 @@ P.S. Hit reply with the one thing. I'll hold you to it next December. 💪🏾
 
 **Reader:** A-1 (owner who's never tried to book with himself on a phone) · **Angle:** Miyagi (the phone test) · **Spoke:** front end → the call
 
-**Subject:** Have you ever tried to book yourself on your phone?
+**Subject:** Ever tried to book yourself on your phone?
 
 **Preview text:** Six in ten Cyber Monday dollars came from a phone. Try yours.
 
