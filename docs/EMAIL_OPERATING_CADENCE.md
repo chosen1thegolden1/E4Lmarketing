@@ -20,6 +20,16 @@ week ahead. Nothing about that moves.
 
 ---
 
+## Standing direction: every batch matches the week of Dec 14 (Chosen, 2026-12-10)
+
+*"The week of Dec 14 batch is amazing. Save a note so every future batch follows this type of
+email: these subject lines, this length and this style."* The model is spelled out in
+`.claude/skills/e4l-email-sharpener/references/model-batch.md`. In short: subjects are short
+questions to the reader, previews carry a second beat, bodies run about 200–340 words in
+one- or two-line paragraphs, with one true moment, one bold thesis, one concrete action, and a
+soft offer at the end. **The writer matches it, and the editor checks against it.** (This
+was style feedback, not a GO on the Dec 14 batch.)
+
 ## Standing direction: student subjects are about the reader (Chosen, 2026-11-22; replaces the Nov 6 student-subject rule)
 
 Starts with the batch for the **week of Nov 30**, including the Black Friday Vault sends.

@@ -17,6 +17,7 @@ sounding like Chosen and sounding like a copywriter doing Chosen.
 
 | When you're writing… | Read first |
 |---|---|
+| **Any batch — the model to match** | `references/model-batch.md`: the week of Dec 14, which Chosen called "amazing." Its subjects, length and style are the bar for every batch |
 | Anything at all | `references/voice.md` — his voice, his story bank, the walls |
 | Any student email | The **student gold standard** at the end of `references/voice.md` — the model for subject matter and voice on that list |
 | A broadcast, a sequence, a promo | `references/jfsi.md` — the operating system |

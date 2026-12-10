@@ -20,6 +20,14 @@ This pass changes **how the email looks and reads**, not what it says.
 - A subject line or preview text that misses badly — flagged in the notes, never
   changed silently.
 
+## Model-batch check (Chosen, 2026-12-10)
+
+Hold every email up to the week of Dec 14 (`model-batch.md`): a subject of 3–7 words, mostly a
+question to the reader; a preview that adds a second beat; a body of about 200–340 words in
+one- or two-line paragraphs; exactly one bold thesis line; one concrete action; a soft offer
+at the end; and a reply-ask or practical P.S. Fix the subjects and formatting yourself. Flag a
+body that's far outside the length band, or missing its thesis or action, to Chosen by name.
+
 ## Student subject check (Chosen, 2026-11-22)
 
 Read every student subject and opening hook and ask: **is this about the reader** (their money,
