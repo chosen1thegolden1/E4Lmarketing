@@ -669,3 +669,24 @@ To run Fri 2026-12-11 (send dates Dec 14 / Dec 16 / Dec 18 / Dec 20). Re-fetch e
 | PROMOS | `docs/PROMOS.md` | Nothing live for Dec 14–20. If Chosen adds a Christmas row, it belongs to the Dec 21 batch; nothing here borrows its deadline. |
 
 **Relative dates on the send day:** A1 and B1 say "Cyber Monday, Nov 30", true on any day. A3 "next week" and "December 26" are pinned to Fri Dec 18. A-SUN "tonight" and S-SUN "a few days before Christmas" / "this exact Sunday" are pinned to Sun Dec 20. No deadline anywhere.
+
+### Done Fri 2026-12-11 (Friday routine)
+
+**Result: nothing died, nothing changed. No copy was edited, so Daniel's and Abdullah's paste is still current.**
+
+| Email | Re-checked at the source, 2026-12-11 | Result |
+|---|---|---|
+| A1, B1 | news.adobe.com/news/2026/12/us-cyber-monday-hits-record | Still dated Dec 1, 2026. AI traffic up 91% YoY, AI traffic "converted 72% better", "59.0% of online sales came through a mobile device". All match. |
+| A3 | support.google.com/business/answer/6303076 | Special hours still covers holidays. "It's a good idea to confirm your hours for official holidays, even if they're the same as your regular hours." Matches. |
+| S1 | higgsfield.ai/ai-product-video-generator | "AI Product Video Generator turns a product photo or store link into a finished video ad in Marketing Studio." Still no generation time stated, so "Hit the button" stays. |
+| S1, A1, A2, A3, B1 | e4lagency.com | Malik "created with the same AI tools we use for client content"; "Ask Malik" still a glossary ("The AI words people throw around, in one sentence each"); Content Engine "from $497/mo" (ads, reels, motion graphics); "reply in under 60 seconds, then gets followed up until they book"; "named human on our team supervising it"; free AI visibility audit. All match. |
+| All student | joineat4life.com/xboxtoexec | "Get your eBook for just $9.95." Sections in order still list The Five Part System first and Your First 90 Days third. Price unchanged. |
+| PROMOS | `docs/PROMOS.md` | No Christmas row was added, and nothing is live for Dec 14–20. No email carries a deadline. |
+
+**Relative dates on each send day:** A1/B1 "Cyber Monday, Nov 30" is a fixed date. A3 "Next week" and "December 26" read right on Fri Dec 18. A-SUN "tonight" and S-SUN "a few days before Christmas" read right on Sun Dec 20. No "last week" or "this week" anywhere. Nothing needed rewording.
+
+**Links:** all 14 unique URLs in the eight emails and the two bench emails (A1–A-SUN, S1–S-SUN, B1, B2), UTMs included, returned HTTP 200 on 2026-12-11. That covers the booking widget, joineat4life.com/xboxtoexec, the Adobe release, the Google help page and the Malik image on GHL's CDN.
+
+**Bench:** not needed. B1 and B2 stay on the bench.
+
+**Housekeeping, no send impact:** the "Sells" column in `SCHEDULE.md` says "book, free + $9.95 shipping", but the live page sells a $9.95 eBook with no shipping. Every email body says "$9.95", which is correct. Only that internal label is out of date, and it comes from the builder's offer label. Fix it in `scripts/build-emails.js` before the Dec 21 build.
