@@ -16,7 +16,7 @@ test first — if either renders literally, fix it once in `scripts/build-emails
 |---|---|---|---|---|---|---|
 | 2026-12-21 | Monday | agency | `A1.html` | If Google calls your shop, who picks up? | Google Maps can now phone around for a 4 p.m. appointment. | Game Plan Call (agency front end) |
 | 2026-12-21 | Monday | student | `S1.html` | Not into businesses? Cool. Help an artist. | Rappers, streamers, painters. They need this more than the pizza shop does. | From Xbox to Executive (ebook, $9.95) |
-| 2026-12-23 | Wednesday | agency | `A2.html` | Did you look at your year yet? | Three numbers on a napkin. Ten minutes. Before Thursday. | Game Plan Call (agency front end) |
+| 2026-12-23 | Wednesday | agency | `A2.html` | How many calls did you miss this year? | Three numbers on a napkin. Ten minutes. Before Thursday. | Game Plan Call (agency front end) |
 | 2026-12-23 | Wednesday | student | `S2.html` | What are you gonna say at dinner? | Somebody's going to ask what you're doing now. Have one sentence ready. | From Xbox to Executive (ebook, $9.95) |
 | 2026-12-27 | Sunday | agency | `A-SUN.html` | When did you last ask for a review? | When shoppers pick a small business, friends come first. Reviews come second. | Game Plan Call (agency front end) |
 | 2026-12-27 | Sunday | student | `S-SUN.html` | How many times did that boss beat you? | Thirty? Now count how many times you tried the real thing. | From Xbox to Executive (ebook, $9.95) |

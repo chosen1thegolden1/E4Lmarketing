@@ -6,6 +6,8 @@
 
 **Research date: 2026-12-15.** Fetched and read at the source: Google's blog, "New Ask Maps features for the holidays" (Maz Khorasani, Nov 16, 2026) (A1); Google Business Profile Help, "About automated calls from Google on behalf of customers" (A1 notes); American Express newsroom, "2026 Shop Small Impact Study results" (Nov 12, 2026) (A-SUN); Higgsfield, "Image to Video AI" (S1); Claude Academy, "Create a custom webpage" (S1); e4lagency.com (A1, A2, A-SUN, B1); joineat4life.com/xboxtoexec (all student). Everything else is calendar arithmetic, Chosen's approved copy or the story bank.
 
+**Edited 2026-12-15 (Tue) by the editor routine.** Formatting and subject pass only; see `docs/broadcasts/2026-12-21/EDITED.md`.
+
 **Send order:** Mon Dec 21 / Wed Dec 23 / ~~Fri Dec 25~~ / Sun Dec 27. One agency, one student each day, 8:00 AM Pacific. **Student emails go to the Readers list.** No sale email in this batch, so the whole-list exception does not apply.
 
 **⚠️ THIS BATCH IS SIX EMAILS, NOT EIGHT, ON PURPOSE. A3 and S3 (Fri Dec 25) are skipped: it is Christmas Day.** `seasons.md`: "Fri Dec 25 | Christmas Day | Do not send… Skip the slot or move it to Dec 23." Dec 23 already carries A2 and S2, so the slot is skipped, not moved. Nobody should load anything for Friday. The two bench emails are still written.
@@ -84,7 +86,9 @@ Somebody typed into Google Maps: "Find me a 4 p.m. nail appointment near me."
 
 And Google is calling around to find one.
 
-That's real. Google announced it on Nov 16. Its Ask Maps feature can now find beauty, pet care, auto and home repair appointments, and call local businesses for the customer.
+That's real. Google announced it on Nov 16.
+
+Its Ask Maps feature can now find beauty, pet care, auto and home repair appointments, and call local businesses for the customer.
 
 Then it shows them the open slots across nearby businesses, so they can pick.
 
@@ -100,15 +104,20 @@ The customer never even knows you were an option. They just book whoever answere
 
 Fifteen minutes, three things:
 
-1. Call your own number from another phone at 4 p.m. on a busy day. Count the rings.
+1. Call your own number from another phone at 4 p.m. on a busy day.
+Count the rings.
 
-2. Check your hours on Google. If they're wrong, it calls when you're closed.
+2. Check your hours on Google.
+If they're wrong, it calls when you're closed.
 
-3. Don't want these calls? You can turn them off. In your Business Profile settings, the switch is "*Bookings and inquiries from customers*." Your call. Just make it on purpose.
+3. Don't want these calls? You can turn them off.
+In your Business Profile settings, the switch is "*Bookings and inquiries from customers*." Your call. Just make it on purpose.
 
 Or keep them, and make sure every one gets answered.
 
-That's what we install. Your phone gets answered. Every call, even the 7pm one.
+That's what we install.
+
+Your phone gets answered. Every call, even the 7pm one.
 
 Twenty minutes and I'll show you what a caller hears when they ring you.
 
@@ -128,7 +137,7 @@ P.S. Not a salon, groomer, garage or repair shop? Google started with those. Do 
 
 ## A2 — Wednesday
 
-**Subject:** Did you look at your year yet?
+**Subject:** How many calls did you miss this year?
 
 **Preview text:** Three numbers on a napkin. Ten minutes. Before Thursday.
 
@@ -166,7 +175,9 @@ Number two is money that said "maybe," and nobody went back for.
 
 Number three is who you should be finding more of.
 
-I worked a sales floor. People came in with questions all day. The ones who got real answers, with real examples, *wanted* what worked.
+I worked a sales floor. People came in with questions all day.
+
+The ones who got real answers, with real examples, *wanted* what worked.
 
 The questions were never the problem. The silence was.
 
@@ -174,7 +185,9 @@ The questions were never the problem. The silence was.
 
 If number one or number two made you wince, that's the part we fix.
 
-Every missed call, DM, text and form fill gets a reply in under 60 seconds. Then it gets followed up until they book.
+Every missed call, DM, text and form fill gets a reply in under 60 seconds.
+
+Then it gets followed up until they book.
 
 Twenty minutes in January, and I'll show you what that does to next year's napkin.
 
@@ -211,7 +224,7 @@ When did you last ask a happy customer for a review?
 
 Not hope. *Ask*. 🙋🏾‍♂️
 
-This fall, American Express surveyed 1,008 U.S. shoppers and asked how they choose a small business.
+This fall, American Express asked 1,008 U.S. shoppers how they choose a small business.
 
 The top answer: recommendations from friends and family. 65%.
 
@@ -233,7 +246,9 @@ Think of three customers who loved what you did this year. Text each one:
 
 Three texts. Five minutes.
 
-Then the part people forget. When the folks they send you call, somebody has to pick up.
+Then the part people forget.
+
+When the folks they send you call, somebody has to pick up.
 
 That part we can help with. Twenty minutes, on a weekday.
 
@@ -280,7 +295,9 @@ Cover art. A ten-second promo clip. A page to send people to. Somebody to say "h
 
 That's you now.
 
-Cover art concept? ChatGPT or Higgsfield, one sentence. Like this one: "Single cover art for an up-and-coming rapper's song called NIGHT SHIFT. Moody city lights at 3am, bold title type."
+Cover art concept? ChatGPT or Higgsfield, one sentence.
+
+Like this one: "Single cover art for an up-and-coming rapper's song called NIGHT SHIFT. Moody city lights at 3am, bold title type."
 
 (IMAGE: docs/assets/examples/night-shift-cover.jpg | Moody cover art for a song called Night Shift, a figure on a rooftop over a city at 3am | 400)
 
@@ -292,15 +309,21 @@ That's a whole rollout kit. Made from one chair. 🔥
 
 I'm a published musician. I know what it feels like when the thing you made is ready and nobody's seen it yet.
 
-Let me be straight with you about money here. Artists usually have smaller budgets than a dental office. Your first one might be a trade, a shoutout, or a piece for your portfolio.
+Let me be straight with you about money here.
+
+Artists usually have smaller budgets than a dental office. Your first one might be a trade, a shoutout, or a piece for your portfolio.
 
 Your tenth one won't be.
 
-And you'll be spending your days around the thing you love instead of the thing that pays the bills. That's the rat race, broken, one artist at a time.
+And you'll be spending your days around the thing you love instead of the thing that pays the bills.
+
+That's the rat race, broken, one artist at a time.
 
 **Help one creative look like they already made it.**
 
-The tools are brand new. The artists you know are still doing it the hard way. Go be the shortcut.
+The tools are brand new. The artists you know are still doing it the hard way.
+
+Go be the shortcut.
 
 I believe in you. And I believe in the people you're about to help.
 
@@ -337,7 +360,7 @@ An aunt. A cousin. Somebody's new boyfriend. 🍽️
 
 "So what are you doing now?"
 
-And if what you're doing is a job you don't love, plus a side thing that hasn't paid yet, that question stings.
+If what you're doing is a job you don't love, plus a side thing that hasn't paid yet, that question stings.
 
 I know that table.
 
@@ -410,7 +433,9 @@ How many times did you lose at that before you stopped?
 
 Be honest. Once? Twice? 😬
 
-That's not a talent problem. You already proved you can lose thirty times and come back.
+That's not a talent problem.
+
+You already proved you can lose thirty times and come back.
 
 **You didn't run out of skill. You ran out of retries.**
 
@@ -418,7 +443,9 @@ There's a line in my book I keep coming back to: lose, and queue right back up w
 
 That's the whole game. In games, and in this.
 
-So here's the Sunday move. Pick the thing you quit. Give it one more run this week.
+So here's the Sunday move.
+
+Pick the thing you quit. Give it one more run this week.
 
 Not ten. One.
 
@@ -469,7 +496,9 @@ No answer.
 
 Because at 9:10 they asked the next place too. And the next place answered.
 
-Here's the thing most owners never find out. **The customer you lost didn't say no. They just got a yes from somebody faster.**
+Here's the thing most owners never find out.
+
+**The customer you lost didn't say no. They just got a yes from somebody faster.**
 
 Nobody sends you a text saying "went with the other guy." They just vanish.
 
@@ -483,7 +512,9 @@ Save them on your phone. Next time one comes in after hours, you paste, you send
 
 That alone makes you faster than half your competition.
 
-Or let us take the whole night shift. Every missed call, DM, text and form fill gets a reply in under 60 seconds, then follow-up until they book.
+Or let us take the whole night shift.
+
+Every missed call, DM, text and form fill gets a reply in under 60 seconds, then follow-up until they book.
 
 And every agent we install has a named human on our team watching it.
 
@@ -520,7 +551,9 @@ Standing around. Same shift. Same questions. Counting the minutes. 😮‍💨
 
 I've been there.
 
-Before any of this, I worked brand ambassador gigs. Different companies. Different events. Show up, rep the brand, go home.
+Before any of this, I worked brand ambassador gigs.
+
+Different companies. Different events. Show up, rep the brand, go home.
 
 Here's what I told myself back then:
 
@@ -532,7 +565,7 @@ The gig wasn't the point. Showing up like it mattered was.
 
 And those gigs are what moved me across the country, to LA. 🌴
 
-**A boring job isn't a dead end. It's a waiting room. What you do while you're in it decides where the door opens.**
+**A boring job isn't a dead end. It's a waiting room.** What you do while you're in it decides where the door opens.
 
 So here's your move this week.
 
