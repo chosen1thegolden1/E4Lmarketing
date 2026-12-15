@@ -35,7 +35,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
  */
 const OFFERS = [
   [/cs-game-plan-call/, 'Game Plan Call (agency front end)'],
-  [/joineat4life\.com\/xboxtoexec/, 'From Xbox to Executive (book, free + $9.95 shipping)'],
+  [/joineat4life\.com\/xboxtoexec/, 'From Xbox to Executive (ebook, $9.95)'],
   [/e4lagency\.com/, 'E4L Agency website (Scorecard + Game Plan Call live there)'],
   [/joineat4life\.com\/(vault|lifetime-checkout|litepass-checkout)/, 'E4L Vault: $149 lifetime / $39 Lite, ends Mon Nov 30 11:59 PM PT'],
   [/joineat4life\.com\/?(\?|$)/, 'From Xbox to Executive ($9.95 ebook, +$9.95 audiobook)'],

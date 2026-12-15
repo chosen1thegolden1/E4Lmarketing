@@ -155,6 +155,13 @@ Without these the emails have nothing to point at:
 - **Vault monthly is live at its normal price** (Daniel, Dec 2: joineat4life.com/vault and joineat4life.com/monthly-checkout, $19.99/month). Asked whether that is "the monthly product", and what the discount, window and list are. Until there is a row, no email sells it.
 - **The Vault Black Friday sale sold nothing real** (Daniel, Dec 2: "no real orders came in (Nov 27–30), only your 2 test orders"). Both LIVE rows above should move to Past promos once Chosen confirms.
 
+### Status, 2026-12-15 (Tuesday writer)
+
+- **Nothing is live for the week of Dec 21, and nothing spans into Dec 28.** That batch carries no promo and no deadline.
+- **No Christmas sale happened.** No row was added by Tue Dec 15, the last write before Christmas. Nothing in the Dec 21 batch borrows Christmas urgency. If Chosen wants a New Year offer, the week of Dec 28 batch is written **Tue Dec 22** and needs the offer, window, list and a working checkout by then.
+- **Monthly product:** asked again (is Vault monthly, $19.99, "the monthly product"? what discount, window, list?).
+- **Both LIVE rows above should move to Past promos** once Chosen confirms (Vault BF: ran Nov 27–30, no real orders per Daniel; BF course/book: not run).
+
 ---
 
 ## Past promos
