@@ -628,3 +628,24 @@ To run **Fri 2026-12-18** (send dates Dec 21 / Dec 23 / Dec 27). Re-fetch every 
 | PROMOS | `docs/PROMOS.md` | Nothing live for Dec 21–27. |
 
 **Relative dates on the send day:** A1 "Nov 16" is fixed. A2 "Last email… before Christmas" and "Before Thursday" read right only on Wed Dec 23, and only because Fri Dec 25 is skipped: **if anyone reinstates a Friday send, A2's first line has to change.** S2 "this week" reads right on Wed Dec 23. A-SUN and S-SUN read right on Sun Dec 27. No deadline anywhere.
+
+### Results — run Fri 2026-12-18 (Friday routine)
+
+**Status: NOT APPROVED.** There's no `APPROVED.txt` and no `DISTRIBUTED.txt`, and Chosen hasn't sent a GO in Slack. The editor and the Wed/Thu routine nudged him on Dec 15, 16, 17 and 18 (UTC). Nothing went to Daniel or Abdullah. This check ran anyway so the batch is ready the moment a GO arrives.
+
+**Copy changed: none.** Every claim and link below was re-read at the primary source on 2026-12-18:
+
+| Email | Source | Result |
+|---|---|---|
+| A1 | blog.google/…/ask-maps-holiday-travel-features-2026/ | 200. Dated Nov 16, 2026, by Maz Khorasani. The wording is unchanged: "find beauty, pet care, auto and home repair appointments online and call local businesses for you", "Find me a 4 p.m. nail appointment near me.", "open slots across nearby businesses", "launching first in the U.S." There's no correction note. |
+| A1 | support.google.com/business/answer/16190256 | 200. The toggle is still "Bookings and inquiries from customers". The page still offers "Please stop calling my business." and still excludes IN, LA, MN, MT and NE. |
+| A-SUN | americanexpress.com/…/2026-shop-small-impact-study-results/ | 200. Dated Nov 12, 2026. Friends and family are at 65% and reviews at 45%. The sample is 1,008 U.S. adults, surveyed Sept 9–11, 2026, so "this fall" still holds. |
+| S1 | higgsfield.ai/image-to-video-ai | 200. The page still says "Write what should move and how the camera should follow it." |
+| S1 | academy.claude.com/use-cases/create-a-custom-webpage | 200. The page still says it will "transform your descriptions and images into working web interfaces". You still refine the page by carrying on the conversation. |
+| A1, A2, A-SUN, B1 | e4lagency.com | 200. All three quoted lines are still on the page. There's no holiday sale. |
+| All student, B2 | joineat4life.com/xboxtoexec | 200. Still $9.95, and Chapter 3 is still "Your First 90 Days". "lose and queue right back up without quitting" is still there. There's no sale. |
+| Booking link | api.leadconnectorhq.com/widget/bookings/cs-game-plan-call | 200. |
+
+**Relative dates on each send date:** "Nov 16" in A1 is a fixed date, and "can now" still holds five weeks on. A2 says "Last email from me before Christmas" and "Before Thursday". Both are right for Wed Dec 23, as long as Fri Dec 25 stays skipped. S2's "this week" means Christmas week, so it's right. A-SUN's "this fall" and S-SUN's "this week" both read right on Sun Dec 27. No deadline in the batch passes before its send date. Nothing needed swapping to the bench.
+
+**Open for Chosen:** Daniel says his 17 holiday emails are loaded in GHL and the first one goes out Mon Dec 21. If any of them goes to the agency list as Chosen between Dec 21 and Dec 23, A2's opening line, "Last email from me before Christmas", is no longer literally true. A2 also has to change if anyone reinstates a Fri Dec 25 send. Daniel also mentioned a Vault sale page going up before Dec 25. It isn't in `PROMOS.md`, and nothing in this batch refers to it.
