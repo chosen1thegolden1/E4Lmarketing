@@ -89,7 +89,9 @@ OpenAI says ChatGPT may show information about a business whether or not the own
 
 Here's the part a lot of owners missed.
 
-On November 10, OpenAI announced a way to claim your business inside ChatGPT. Think of claiming your spot on Google. Same idea.
+On November 10, OpenAI announced a way to claim your business inside ChatGPT.
+
+Think of claiming your spot on Google. Same idea.
 
 Read OpenAI's announcement → (LINK: https://openai.com/index/introducing-businesses-chatgpt/?utm_source=email&utm_medium=agency&utm_campaign=A1-2026-12-28)
 
@@ -157,7 +159,9 @@ If you aren't asking people to buy or showing them your services…
 
 They are GOING somewhere else… and not just anyone else…
 
-They are going to YOUR competition… the people who wouldn't lose sleep if you had to put a "Going Out of Business" notice on your door or website.
+They are going to YOUR competition…
+
+The people who wouldn't lose sleep if you had to put a "Going Out of Business" notice on your door or website.
 
 And you know what's crazy… all the time here at E4L we get messages from business owners who JUST couldn't figure out how to FOLLOW UP.
 
@@ -193,9 +197,9 @@ AI Marketing Made Easy
 
 ## A-SUN — Sunday
 
-**Subject:** When did you last raise your prices?
+**Subject:** What year is your price from?
 
-**Preview text:** Your rent went up. Your suppliers went up. Did you?
+**Preview text:** Everything else went up. Did you?
 
 **Reader:** A-2 (busy, good at it, still on an old price) · **Angle:** Paradigm Shift (the day-one price) · **Spoke:** front end → the call
 
@@ -234,7 +238,9 @@ And when somebody asks "how much?", say the number and stop talking.
 
 One more thing. It's a lot easier to hold your price when another customer is already waiting.
 
-That part we can help with. We make sure the people who call, text and message you get answered, then followed up with until they book.
+That part we can help with.
+
+We make sure the people who call, text and message you get answered, then followed up with until they book.
 
 Twenty minutes in January, and I'll show you how.
 
@@ -247,7 +253,7 @@ AI Marketing Made Easy
 P.S. Hit reply and tell me the year you set that price. I read them.
 ```
 
-*Notes:* Pinned to **Sun Jan 3, 2027**. Not seasonal. No outside facts. "Your rent went up. Your suppliers went up." is a guess about the reader, **editor: soften to "Everything else went up. Did you?" if it feels too sure.** "I came up as a pro gamer" is the story bank and his bio; the gear line is the writer's correlation and needs no specific game. The pricing steps are the writer's method, not a sourced fact, and promise no result. **Chosen: do you have a real "I raised my price" moment? This is the email for it.** e4lagency.com, last read 2026-12-18: "Every missed call, DM, text, and form fill gets a reply in under 60 seconds, then gets followed up until they book." The P.S. leans on the standing commitment that someone reads agency replies (Oct 15). Emoji: 😬 👉 = two.
+*Notes:* Pinned to **Sun Jan 3, 2027**. Not seasonal. No outside facts. Subject and preview rewritten by the editor, 2026-12-22 (see EDITED.md). "I came up as a pro gamer" is the story bank and his bio; the gear line is the writer's correlation and needs no specific game. The pricing steps are the writer's method, not a sourced fact, and promise no result. **Chosen: do you have a real "I raised my price" moment? This is the email for it.** e4lagency.com, last read 2026-12-18: "Every missed call, DM, text, and form fill gets a reply in under 60 seconds, then gets followed up until they book." The P.S. leans on the standing commitment that someone reads agency replies (Oct 15). Emoji: 😬 👉 = two.
 *Source:* story bank (`references/voice.md`) · e4lagency.com (read 2026-12-18)
 
 ---
@@ -256,9 +262,9 @@ P.S. Hit reply and tell me the year you set that price. I read them.
 
 ## S1 — Monday
 
-**Subject:** Does ChatGPT know your barber?
+**Subject:** Know something your barber doesn't?
 
-**Preview text:** Look them up tonight. What comes back could be your first way in.
+**Preview text:** Ask ChatGPT about their shop tonight. It could be your first way in.
 
 **Reader:** S-A (thinks they have nothing to offer a business) · **Angle:** Best Way Without (no portfolio, no pitch) · **Spoke:** front end → the book
 
@@ -299,7 +305,9 @@ And now you're not a customer asking for a shot. You're the person who knows thi
 
 Next they'll ask what else you can do. A flyer. A better post. A page with their prices on it.
 
-That's when it turns into work somebody pays for. And you can do it from your couch, on the phone you're holding.
+That's the kind of work somebody pays for.
+
+And you can do it from your couch, on the phone you're holding.
 
 I believe you can do this one. This week.
 
@@ -350,7 +358,9 @@ One skill. One business. Ninety days.
 
 That's not me being cute. That's how it started for me.
 
-My first client was a pizza shop on Melrose. No pitch deck. No cold email. We were talking over dinner, and they saw I knew something they needed.
+My first client was a pizza shop on Melrose. No pitch deck. No cold email.
+
+We were talking over dinner, and they saw I knew something they needed.
 
 *One* conversation. 🍕
 
@@ -386,7 +396,7 @@ P.S. Reply with your sentence, blanks filled in. I'll read every one. ✍🏾
 
 **Subject:** Already dreading Monday?
 
-**Preview text:** That feeling isn't laziness. It's information.
+**Preview text:** You're off. Your stomach didn't get the memo.
 
 **Reader:** S-A (works a job that owns the week) · **Angle:** Lifestyle (Sunday night) · **Spoke:** front end → the book
 
@@ -415,7 +425,9 @@ I'm telling you to take one hour back.
 
 Tonight, 6 to 7. The exact hour the dread shows up.
 
-Pick a business you like. Make them one thing with AI on your phone. A flyer. A post. A short caption for the photo they never bothered to write one for.
+Pick a business you like.
+
+Make them one thing with AI on your phone. A flyer. A post. A caption for the photo they posted without one.
 
 It doesn't have to be good. It has to be *yours*. 🔑
 
@@ -482,7 +494,9 @@ Tonight your newest hire sounds like you.
 
 Then there's the calls nobody's there to take. That page can't help you at 7pm.
 
-That's where we come in. Every missed call, text and DM gets a reply in under 60 seconds, and a named person on our team watches over it.
+That's where we come in.
+
+Every missed call, text and DM gets a reply in under 60 seconds, and a named person on our team watches over it.
 
 Twenty minutes in January, and I'll show you what it'd say for your shop.
 
@@ -519,7 +533,9 @@ You do it without thinking. So you figure it doesn't count.
 
 It counts.
 
-Every business on earth needs five things handled. Getting attention. Starting conversations. Closing. Delivering. Keeping people happy.
+Every business on earth needs five things handled.
+
+Getting attention. Starting conversations. Closing. Delivering. Keeping people happy.
 
 Look at that list again.
 

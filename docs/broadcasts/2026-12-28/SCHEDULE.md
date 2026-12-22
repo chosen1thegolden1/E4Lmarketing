@@ -15,11 +15,11 @@ test first — if either renders literally, fix it once in `scripts/build-emails
 | Send date | Day | Side | File | Subject | Preview text | Sells |
 |---|---|---|---|---|---|---|
 | 2026-12-28 | Monday | agency | `A1.html` | Who told ChatGPT about your shop? | It can describe your business whether you showed up or not. | Game Plan Call (agency front end) |
-| 2026-12-28 | Monday | student | `S1.html` | Does ChatGPT know your barber? | Look them up tonight. What comes back could be your first way in. | From Xbox to Executive (ebook, $9.95) |
+| 2026-12-28 | Monday | student | `S1.html` | Know something your barber doesn't? | Ask ChatGPT about their shop tonight. It could be your first way in. | From Xbox to Executive (ebook, $9.95) |
 | 2026-12-30 | Wednesday | agency | `A2.html` | Are you ready to level up in 2027? | Well, read this closely… | E4L Agency website (Scorecard + Game Plan Call live there) |
 | 2026-12-30 | Wednesday | student | `S2.html` | Who are you gonna be by April? | 90 days from New Year's Day is April Fools'. I checked. | From Xbox to Executive (ebook, $9.95) |
-| 2027-01-03 | Sunday | agency | `A-SUN.html` | When did you last raise your prices? | Your rent went up. Your suppliers went up. Did you? | Game Plan Call (agency front end) |
-| 2027-01-03 | Sunday | student | `S-SUN.html` | Already dreading Monday? | That feeling isn't laziness. It's information. | From Xbox to Executive (ebook, $9.95) |
+| 2027-01-03 | Sunday | agency | `A-SUN.html` | What year is your price from? | Everything else went up. Did you? | Game Plan Call (agency front end) |
+| 2027-01-03 | Sunday | student | `S-SUN.html` | Already dreading Monday? | You're off. Your stomach didn't get the memo. | From Xbox to Executive (ebook, $9.95) |
 
 ## Load checklist — tick each one
 
