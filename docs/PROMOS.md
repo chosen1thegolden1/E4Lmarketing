@@ -162,6 +162,15 @@ Without these the emails have nothing to point at:
 - **Monthly product:** asked again (is Vault monthly, $19.99, "the monthly product"? what discount, window, list?).
 - **Both LIVE rows above should move to Past promos** once Chosen confirms (Vault BF: ran Nov 27–30, no real orders per Daniel; BF course/book: not run).
 
+### Status, 2026-12-22 (Tuesday writer)
+
+- **No live row covers the week of Dec 28, so that batch carries no promo and no deadline.** Nothing in this file spans into the week of Jan 4.
+- **A Christmas Vault sale IS running, and it was never entered here.** From Slack: Chosen, Dec 9, "Christmas sale can go from Xmas even through Jan 2"; Dec 11, "Same as black Friday is fine" (Daniel had asked about $149 Lifetime / $39 Lite). The page switched early, on Dec 18. Daniel asked whether to keep it on, and Chosen answered Dec 22, "Through Jan 2nd bro!" Daniel's 17 approved emails already sell it, including the close on Sat Jan 2. This is a record, not a live row: **Chosen, confirm the terms and the exact end time if you want this loop to sell it.**
+- **joineat4life.com/vault could not be confirmed** on 2026-12-22 (403 bot check from this session; not evidence that it's down).
+- **Page goes back to $19.99/month on Jan 3** (Daniel's plan, Dec 11).
+- **Monthly product:** asked again (is it Vault monthly, $19.99? what discount, window, list?).
+- **Both LIVE rows above are over** and should move to Past promos once Chosen confirms.
+
 ---
 
 ## Past promos
