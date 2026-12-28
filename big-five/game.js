@@ -693,10 +693,9 @@
   });
   $('btnAuto').addEventListener('click', () => { auto = !auto; $('btnAuto').classList.toggle('on', auto); if (auto) spin(); });
   $('btnSound').addEventListener('click', () => { state.sound = !state.sound; Sound.init(); Sound.setOn(state.sound); $('btnSound').classList.toggle('off', !state.sound); save(); });
-  $('btnInfo').addEventListener('click', () => {
-    if (busy) return;
+  function rulesCard(btnId) {
     const row = s => '<div>' + A.tile(s) + '<span><b>' + A.NAMES[s] + '</b><br>5 · ' + E.PAYS[s][5] + '<br>4 · ' + E.PAYS[s][4] + '<br>3 · ' + E.PAYS[s][3] + '</span></div>';
-    openOverlay('<div class="card"><h2>How To Play</h2>' +
+    return '<div class="card rules-card"><h2>How To Play</h2>' +
       '<div class="pay">' + E.PAYING.map(row).join('') + '</div>' +
       '<p style="font-size:12px;opacity:.8">Coins paid per way at a bet of 10. Bigger bets scale every prize.</p>' +
       '<ul class="rules">' +
@@ -707,7 +706,11 @@
       '<li><b>Collect the Big Five.</b> Win with each of the five animals to pick a shield worth up to ×50 your bet.</li>' +
       '<li><b>Rise in rank.</b> Every spin earns experience, and win streaks of 3 and 5 earn extra. New levels pay coins and unlock bigger bets.</li>' +
       '</ul><p style="font-size:12px;opacity:.7">Play-money game for fun. Coins have no cash value.</p>' +
-      '<button class="cta" id="infoGo">PLAY</button></div>');
+      '<button class="cta" id="' + btnId + '">PLAY</button></div>';
+  }
+  $('btnInfo').addEventListener('click', () => {
+    if (busy) return;
+    openOverlay(rulesCard('infoGo'));
     $('infoGo').addEventListener('click', closeOverlay);
   });
 
@@ -719,22 +722,39 @@
   while (BET_LEVEL[state.betIdx] > state.level) state.betIdx--;
   drawBet(); drawRank(); drawMeter(); setStatus(IDLE);
 
+  // Opening: title and the five animals, then the rules (first visit), then the daily gift.
   (async function welcome() {
     const today = new Date().toISOString().slice(0, 10);
+    const first = !state.lastDaily;
+    const logo = document.querySelector('.logo').outerHTML.replace('<h1', '<div').replace('</h1>', '</div>');
+    openOverlay('<div class="intro">' + logo +
+      '<div class="pride">' + ['RHINO', 'ELEPHANT', 'LION', 'LEOPARD', 'BUFFALO'].map((s, i) =>
+        '<figure class="beastie b' + i + '">' + A.face(s) + '<figcaption>' + A.NAMES[s] + '</figcaption></figure>').join('') + '</div>' +
+      '<p class="intro-line">Five legends rule the golden plains.<br>Track them all and claim their treasure.</p>' +
+      '<button class="cta" id="introGo">ENTER THE SAVANNA</button></div>', true);
+    overlay.classList.add('intro-on');
+    [450, 800, 1150, 1500, 1850].forEach((ms, i) => setTimeout(() => { const f = overlay.querySelector('.b' + i); if (f) { FX.stars(...centerOf(f), 14); blast(...centerOf(f), 4); } }, ms + 350));
+    await waitFor($('introGo'));
+    Sound.init(); flash(); blast(innerWidth / 2, innerHeight / 2, 30); FX.coins(40, 500);
+    Sound.play('lion', 0.9, 4.5); Sound.gallop(1.6, 0.5); Sound.run(0, 8, 0.07, 0.3);
+    overlay.classList.remove('intro-on');
+
+    if (first || params.get('rules')) {
+      openOverlay(rulesCard('rulesGo'));
+      await waitFor($('rulesGo'));
+      Sound.fill(true);
+    }
+    closeOverlay();
     if (state.lastDaily === today) return;
     const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     state.streak = state.lastDaily === yesterday ? Math.min(7, state.streak + 1) : 1;
-    const first = !state.lastDaily;
-    const gift = first ? 0 : 500 + state.streak * 250;
     state.lastDaily = today;
-    openOverlay('<div class="card"><h2>' + (first ? 'Welcome To The Savanna' : 'The Sun Rises Again') + '</h2>' +
-      (first
-        ? '<p>Lion. Elephant. Leopard. Rhino. Buffalo.<br>Track the <b>Big Five</b> across the golden plains.</p><div class="big">5,000</div><p>coins to begin your journey</p>'
-        : '<p>Day <b>' + state.streak + '</b> on the plains. Return tomorrow for a bigger gift.</p><div class="big">+' + fmt(gift) + '</div>') +
-      '<button class="cta" id="hiGo">' + (first ? 'ENTER' : 'COLLECT') + '</button></div>');
+    if (first) { toast('5,000 coins to begin your journey'); save(); return; }
+    const gift = 500 + state.streak * 250;
+    openOverlay('<div class="card"><h2>The Sun Rises Again</h2><p>Day <b>' + state.streak + '</b> on the plains. Return tomorrow for a bigger gift.</p>' +
+      '<div class="big">+' + fmt(gift) + '</div><button class="cta" id="hiGo">COLLECT</button></div>');
     await waitFor($('hiGo'));
-    Sound.init(); closeOverlay();
-    if (first) Sound.play('lion', 0.8, 4.5); else { Sound.run(2, 6, 0.07, 0.35); FX.coins(40, 400); }
+    closeOverlay(); Sound.run(2, 6, 0.07, 0.35); FX.coins(40, 400);
     state.balance += gift; drawBalance(); save();
   })();
 
