@@ -6,6 +6,7 @@ on:
       - claude/build-eat4life-website-01V86jRtpmdCuFxu3he73xcf
     paths:
       - "voice-ai-demo-builder/demos/**"
+      - "big-five/**"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +33,7 @@ jobs:
         run: |
           mkdir -p _site
           rsync -a --exclude registry.json --exclude data.json --exclude processed-submissions.json voice-ai-demo-builder/demos/ _site/
+          rsync -a big-five/ _site/big-five/
 
       - uses: actions/upload-pages-artifact@v3
         with:
