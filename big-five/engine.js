@@ -48,7 +48,7 @@
     for (let i = 0; i < 500; i++) { const r = spin(rng, false); if (r.pay > 0) return r; }
     return spin(rng, false);
   }
-  const SHIELD_PRIZES = [4, 6, 10, 15, 40];
+  const SHIELD_PRIZES = [3, 5, 8, 12, 50];      // the top one is the Max Win
 
   // Bonus Bet: the player stakes 25% more and Bonus symbols land more often on the spin.
   const BONUS_BET_COST = 1.25, BONUS_BET_SCATTER = 1.6;

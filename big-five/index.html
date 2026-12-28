@@ -59,6 +59,7 @@
   </svg>
   <div class="bg bg-day"></div>
   <div class="bg bg-night"></div>
+  <div class="sky-fx" aria-hidden="true"><i class="rays"></i><i class="haze h1"></i><i class="haze h2"></i><i class="haze h3"></i><i class="flock f1"></i><i class="flock f2"></i><i class="twinkle"></i><i class="shoot"></i><i class="grass"></i></div>
   <div class="glow"></div>
   <div class="vignette"></div>
   <div id="dust"></div>
@@ -115,9 +116,10 @@
     <div class="panel bet">
       <label>BET</label>
       <div class="bet-row"><button id="betDown" aria-label="Lower bet">−</button><b id="bet">10</b><button id="betUp" aria-label="Raise bet">+</button></div>
-      <button class="boost" id="btnBoost" aria-label="Bonus Bet: stake 25% more for more Bonus symbols">BONUS BET <b>+25%</b></button>
+      <button class="boost" id="btnBoost" aria-label="Bonus Bet: stake 25% more for more Bonus symbols"><small>BONUS</small><b>+25%</b><small>BET</small></button>
     </div>
     <button class="auto" id="btnAuto">AUTO</button>
+    <div class="speed" id="speed" role="group" aria-label="Reel speed"><button aria-label="Normal speed"><i>▸</i>NORMAL</button><button aria-label="Fast speed"><i>▸▸</i>FAST</button><button aria-label="Ultra fast speed"><i>▸▸▸</i>ULTRA</button></div>
     <button class="spin" id="btnSpin" aria-label="Spin">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <defs><radialGradient id="paw-fill" cx=".4" cy=".3" r=".8"><stop offset="0" class="paw-hi"/><stop offset=".55" class="paw-mid"/><stop offset="1" class="paw-lo"/></radialGradient></defs>
