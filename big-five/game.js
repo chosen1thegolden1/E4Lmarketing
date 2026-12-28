@@ -347,15 +347,20 @@
   }
   const ty = v => 'translateY(' + v + 'px)';
 
+  // Reel speed chosen by the player: normal, fast, ultra. Lower factor = shorter spin.
+  const SPEEDS = [['NORMAL', 1], ['FAST', 0.55], ['ULTRA', 0.25]];
+  const pace = () => SPEEDS[state.speed || 0][1];
+
   // Spin every reel and stop them left to right on `grid`.
   async function spinTo(grid, quick) {
     ctl = { slam: false, wake: [] };
     if (!state.free) $('spinLabel').textContent = 'STOP';
     const jobs = [];
-    let stopAt = quick ? 420 : 620, seen = 0;
+    const f = pace();
+    let stopAt = (quick ? 420 : 620) * f, seen = 0;
     for (let c = 0; c < E.COLS; c++) {
       const tease = seen >= 2 && c >= 2;         // two bonus symbols already landed: hold the suspense
-      if (c) stopAt += (quick ? 110 : 170) + (tease ? 1250 : 0);
+      if (c) stopAt += (quick ? 110 : 170) * f + (tease ? 1250 : 0);
       const here = grid[c].filter(s => s === 'SCATTER').length;
       jobs.push(spinReel(c, grid[c], stopAt, tease, here, seen));
       seen += here;
@@ -377,7 +382,7 @@
     let rolling = true;
     let anim = strip.animate(
       [{ transform: ty(0), easing: 'ease-out' }, { transform: ty(-h * 0.38), offset: 0.4, easing: 'cubic-bezier(.6,0,.9,.55)' }, { transform: ty(M * h) }],
-      { duration: 310, delay: c * 45, fill: 'both' });
+      { duration: 150 + 160 * pace(), delay: c * 45 * pace(), fill: 'both' });
     anim.finished.then(() => {
       if (!rolling) return;
       strip.classList.add('blur');
@@ -389,7 +394,7 @@
       if (!mine.slam) { reel.classList.add('hot'); frame.classList.add('tease'); Sound.rise(1.2); await hold(1250); }
     } else await hold(stopAt);
     const slammed = mine.slam;
-    if (slammed) await sleep(c * 28);
+    if (slammed) await sleep(c * 10);
 
     // land: the last three symbols drop in and settle with a bounce
     rolling = false; anim.cancel();
@@ -399,7 +404,7 @@
     fresh.forEach(el => land.appendChild(el));
     for (let r = 3; r < 6; r++) land.appendChild(makeCell(cyc[r], r));
     reel.appendChild(land);
-    const ms = slammed ? 230 : 330;
+    const ms = slammed ? 130 : 170 + 160 * pace();
     setTimeout(() => Sound.land(c), ms * 0.55);
     await land.animate(
       [{ transform: ty(-3 * h), easing: 'cubic-bezier(.25,.5,.4,1)' }, { transform: ty(h * 0.2), offset: 0.6, easing: 'ease-in-out' }, { transform: ty(-h * 0.05), offset: 0.82, easing: 'ease-in-out' }, { transform: ty(0) }],
@@ -430,7 +435,7 @@
     if (star) Sound.play(SOUND_OF[star.sym], big ? 1 : 0.75, star.sym === 'LION' ? 3.2 : 2);
     else Sound.play('buffalo', 0.45, 1.2);
     bumpWin(amount);
-    if (free) await sleep(780); else await hold(1050);
+    if (free) await sleep(780 * (0.5 + pace() / 2)); else await hold(1050 * (0.4 + 0.6 * pace()));
     if (!free) { clearMarks(); return; }
 
     // explode
@@ -483,9 +488,10 @@
     shownBalance = state.balance;
   }
   let winShown = 0;
-  function setWin(v) { winShown = v; $('win').textContent = fmt(v); }
+  function setWin(v) { winShown = v; $('win').textContent = fmt(v); if (!v) $('win').parentNode.classList.remove('won', 'hit'); }
   function bumpWin(add) {
-    const w = $('win').parentNode; w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit');
+    const w = $('win').parentNode; w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit', 'won');
+    FX.stars(...centerOf(w), 12);
     tween($('win'), winShown, winShown + add, 450); winShown += add;
   }
   const xpNeed = lvl => 120 + lvl * 90;
@@ -576,11 +582,43 @@
     closeOverlay(); frame.classList.remove('lit');
   }
 
+  // MAX WIN: the lion behind the shield. Everything the game has, all at once.
+  async function maxWin(amount) {
+    const app = $('app'), order = ['RHINO', 'ELEPHANT', 'LION', 'LEOPARD', 'BUFFALO'];
+    openOverlay('<div class="maxrays"></div><div class="bulbs"></div><div class="bigwin jackpot maxwin">' +
+      '<div class="ring">' + order.map((a, i) => '<span class="r' + i + '">' + A.face(a) + '</span>').join('') + '</div>' +
+      '<h2><em>MAX</em> WIN</h2><div class="big" id="mxAmt">0</div><small>THE BIG FIVE BOW TO YOU · TAP TO COLLECT</small></div>', true);
+    overlay.classList.add('max-on'); frame.classList.add('lit', 'fire'); app.classList.add('quake');
+    Sound.play('lion', 1, 5); Sound.play('elephant', 0.9, 4); Sound.play('stampede', 1.4); Sound.gallop(5, 0.9); Sound.fill(true);
+    flash(); blast(innerWidth / 2, innerHeight / 2, 40); FX.coins(420, 6500); FX.burst(innerWidth / 2, innerHeight / 2, 140, SPARK, 16);
+    setTimeout(() => app.classList.remove('quake'), 2200);
+    let n = 0;
+    const show = setInterval(() => {
+      n++;
+      const x = innerWidth * (0.1 + Math.random() * 0.8), y = innerHeight * (0.1 + Math.random() * 0.8);
+      blast(x, y, 14 + (n % 3) * 8); FX.burst(x, y, 40, SPARK, 11); FX.stars(innerWidth * Math.random(), innerHeight * Math.random(), 18);
+      if (n % 2 === 0) flash();
+      if (Sound.ctx) Sound.djembe(n % 2 ? 'bass' : 'slap', Sound.ctx.currentTime, 0.8, 0);
+      if (n === 5) Sound.play('leopard', 1); if (n === 9) Sound.play('rhino', 1); if (n === 13) { Sound.play('lion', 1, 5); Sound.play('buffalo', 1); }
+    }, 420);
+    const amt = $('mxAmt');
+    let roll = 0;
+    const rolls = setInterval(() => { roll++; Sound.coin(Math.random() * 1.6 - 0.8); if (roll % 2 === 0) Sound.pluck(Math.min(12, Math.floor(roll / 5)), 0.18); if (roll % 3 === 0) Sound.bell(1568, 0.12); }, 85);
+    let closed; const tapped = new Promise(r => { closed = r; });
+    setTimeout(() => { overlay.onclick = () => { amt._skip = true; closed(); }; }, 1500);
+    await Promise.race([tween(amt, 0, amount, 7000), tapped]);
+    clearInterval(rolls); amt.textContent = fmt(amount); amt.classList.add('done');
+    Sound.run(5, 8, 0.06, 0.45); Sound.bell(1047, 0.3); Sound.bell(1568, 0.3, 0.12); Sound.bell(2093, 0.3, 0.24); flash(); FX.coins(200, 2500);
+    await Promise.race([sleep(4000), tapped]);
+    clearInterval(show); overlay.classList.remove('max-on'); closeOverlay(); frame.classList.remove('lit', 'fire'); app.classList.remove('quake');
+  }
+
   async function pickBonus(bet) {
     setStatus('THE BIG FIVE HAVE GATHERED', true);
     Sound.run(0, 10, 0.07, 0.35);
     await sleep(700);
     const prizes = E.shuffledPrizes(Math.random);
+    if (params.get('force') === 'max') prizes.fill(Math.max(...E.SHIELD_PRIZES));      // test hook: every shield hides the lion
     openOverlay('<div class="card"><h2>The Big Five</h2><p>You gathered all five. A spirit animal waits behind each shield — choose one.</p>' +
       '<div class="shields">' + prizes.map((p, i) => '<button class="pick" data-i="' + i + '" aria-label="Shield ' + (i + 1) + '">' + A.tile('SHIELD') + '</button>').join('') + '</div>' +
       '<div id="pickOut"></div></div>');
@@ -599,13 +637,15 @@
     const animal = PRIZE_ANIMAL[prizes[chosen]], amount = prizes[chosen] * bet;
     Sound.play(SOUND_OF[animal], 1, animal === 'LION' ? 5 : 3);
     FX.burst(...centerOf(picks[chosen]), 60, SPARK, 10);
-    if (animal === 'LION') FX.coins(160, 1800);
     await sleep(1100);
     picks.forEach((b, i) => { if (i !== chosen) reveal(i, true); });
-    $('pickOut').innerHTML = '<p>The <b>' + A.NAMES[animal] + '</b> pays ×' + prizes[chosen] + ' your bet</p><div class="big">+' + fmt(amount) + '</div><button class="cta" id="pickGo">COLLECT</button>';
+    $('pickOut').innerHTML = animal === 'LION'
+      ? '<p>You found the <b>Lion King</b> — the greatest prize on the plains</p><button class="cta" id="pickGo">CLAIM THE MAX WIN</button>'
+      : '<p>The <b>' + A.NAMES[animal] + '</b> pays ×' + prizes[chosen] + ' your bet</p><div class="big">+' + fmt(amount) + '</div><button class="cta" id="pickGo">COLLECT</button>';
     await waitFor($('pickGo'), 2500);
     closeOverlay();
     state.meter = []; drawMeter();
+    if (animal === 'LION') await maxWin(amount);
     return amount;
   }
 
@@ -747,6 +787,7 @@
     if (want === 'five') { state.meter = ['LION', 'ELEPHANT', 'LEOPARD', 'RHINO']; drawMeter(); for (let i = 0; i < 5000 && res.animals.indexOf('BUFFALO') < 0; i++) res = E.spin(Math.random, false); }
     if (want === 'drum') { for (let i = 0; i < 5000 && (res.steps.length || res.scatters >= 3); i++) res = E.spin(Math.random, false); res.drum = 5; }
     if (want === 'ankh') for (let i = 0; i < 80000 && (res.ankh < E.ANKH_REELS || res.scatters >= 3 || res.herd >= E.BUSH_HERD); i++) res = E.spin(Math.random, false);
+    if (want === 'max') state.meter = ['LION', 'ELEPHANT', 'LEOPARD', 'RHINO', 'BUFFALO'];
     if (want === 'bush') for (let i = 0; i < 50000 && (res.herd < E.BUSH_HERD || res.scatters >= 3); i++) res = E.spin(Math.random, false);
     if (want === 'bonus') for (let i = 0; i < 20000 && res.scatters < 3; i++) res = E.spin(Math.random, false);
     if (want === 'jackpot') for (let i = 0; i < 400000 && res.pay < 600; i++) res = E.spin(Math.random, false);
@@ -860,6 +901,11 @@
     state.betIdx = i; drawBet(); Sound.init(); Sound.drum(140, 0.6); toast('Max bet: ' + fmt(BETS[i])); save();
   });
   $('btnAuto').addEventListener('click', () => { auto = !auto; $('btnAuto').classList.toggle('on', auto); if (auto) spin(); });
+  function drawSpeed() { [...$('speed').children].forEach((b, i) => { b.classList.toggle('on', i === (state.speed || 0)); b.setAttribute('aria-pressed', i === (state.speed || 0)); }); }
+  [...$('speed').children].forEach((b, i) => b.addEventListener('click', () => {
+    state.speed = i; drawSpeed(); save(); Sound.init(); Sound.pluck(2 + i * 3, 0.3); toast(SPEEDS[i][0] + ' SPEED');
+  }));
+  drawSpeed();
   $('btnBoost').addEventListener('click', () => {
     if (busy || state.free) return;
     state.bonusBet = !state.bonusBet; Sound.init(); drawBet(); save();
@@ -880,7 +926,7 @@
       '<li><b>Breath of the Ancestors.</b> An ankh win across all ' + E.ANKH_REELS + ' reels opens the spirit world for one Ankh Spin: a certain win, multiplied by a spirit multiplier of ×2 to ×' + E.ANKH_MULTS[E.ANKH_MULTS.length - 1][0] + '.</li>' +
       '<li><b>Bonus Bet.</b> Switch it on to stake 25% more on each spin. Prizes stay based on your bet, but Bonus symbols land more often, so free spins come around about three times as often.</li>' +
       '<li><b>War Drum.</b> A spin that wins nothing can wake the drum for an instant prize of ×1 to ×25 your bet.</li>' +
-      '<li><b>Collect the Big Five.</b> Win with each of the five animals to pick a shield worth up to ×' + Math.max(...E.SHIELD_PRIZES) + ' your bet.</li>' +
+      '<li><b>Collect the Big Five.</b> Win with each of the five animals to pick a shield. Find the lion for the <b>MAX WIN</b> of ×' + Math.max(...E.SHIELD_PRIZES) + ' your bet.</li>' +
       '<li><b>Rise in rank.</b> Every spin earns experience, and win streaks of 3 and 5 earn extra. New levels pay coins and unlock bigger bets.</li>' +
       '</ul><p style="font-size:12px;opacity:.7">Play-money game for fun. Coins have no cash value.</p>' +
       '<button class="cta" id="' + btnId + '">PLAY</button></div>';
