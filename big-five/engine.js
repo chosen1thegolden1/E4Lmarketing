@@ -127,6 +127,16 @@
     return { start, steps, final: grid, pay: total, scatters: countScatters(grid), animals: Object.keys(animals) };
   }
 
+  // War Drum: now and then a spin that wins nothing wakes the drum for an instant prize (multiple of the bet).
+  const DRUM_CHANCE = 1 / 60;
+  const DRUM_PRIZES = [[1, 40], [2, 30], [3, 15], [5, 10], [10, 4], [25, 1]];   // [prize, weight]
+  function drumPrize(rng) {
+    if (rng() >= DRUM_CHANCE) return 0;
+    let x = rng() * 100;
+    for (const [prize, w] of DRUM_PRIZES) { x -= w; if (x < 0) return prize; }
+    return 1;
+  }
+
   function shuffledPrizes(rng) {
     const a = SHIELD_PRIZES.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -139,7 +149,7 @@
   const api = {
     COLS, ROWS, BIG5, LOWS, PAYING, WEIGHTS, PAYS, LADDER_BASE, LADDER_FREE,
     FREE_SPINS, FREE_RETRIGGER, SCATTERS_NEEDED, SHIELD_PRIZES,
-    spin, evaluate, shuffledPrizes
+    DRUM_PRIZES, spin, evaluate, shuffledPrizes, drumPrize
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BigFiveEngine = api;

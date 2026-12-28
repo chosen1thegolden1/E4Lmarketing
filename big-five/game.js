@@ -19,7 +19,7 @@
     lastDaily: '', streak: 0, spins: 0, biggest: 0
   }, load());
   state.free = null;          // { left, win, bet } while the bonus round runs
-  let busy = false, auto = false, sessionSpins = 0, shownBalance = state.balance;
+  let busy = false, auto = false, sessionSpins = 0, streak = 0, shownBalance = state.balance;
   const params = new URLSearchParams(location.search);
   let force = params.get('force');      // ?force=bonus | jackpot | five  (demo / testing)
 
@@ -164,6 +164,28 @@
       [['slap', 0, 0.3], ['slap', 0.07, -0.3], ['tone', 0.14, 0.2], ['tone', 0.21, -0.2], ['bass', 0.3, 0]].forEach(([k, at, pan]) => this.djembe(k, t + at, v, pan));
       if (big) [['tone', 0.42, 0.3], ['slap', 0.5, -0.3], ['bass', 0.6, 0]].forEach(([k, at, pan]) => this.djembe(k, t + at, v, pan));
     },
+    // Slot-machine voices: the lever pull, a payout bell and coins hitting the tray.
+    lever() {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      this.djembe('bass', t, 0.7, 0); this.hit(t, 0.06, 'bandpass', 900, 3, 0.5, 0, 0.3);
+      for (let i = 0; i < 9; i++) this.hit(t + 0.07 + i * 0.028, 0.02, 'bandpass', 2600 - i * 130, 6, 0.22 - i * 0.015, (i - 4) * 0.1, 0.2);
+    },
+    bell(freq, vol, delay) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime + (delay || 0);
+      [[1, 1, 1.1], [2.76, 0.45, 0.8], [5.4, 0.25, 0.5], [8.93, 0.12, 0.3]].forEach(([m, a, len]) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.frequency.value = freq * m; g.gain.setValueAtTime((vol || 0.2) * a, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+        o.connect(g); this.out(g, 0); o.start(t); o.stop(t + len + 0.05);
+      });
+    },
+    coin(pan) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime, f = 3200 + Math.random() * 1800;
+      [1, 1.48].forEach(m => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'triangle'; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); o.connect(g); this.out(g, pan || 0, 0.5); o.start(t); o.stop(t + 0.15); });
+    },
     land(c) {
       if (!this.ctx) return;
       const t = this.ctx.currentTime, pan = (c - 2) * 0.35, step = [0, 2, 3, 4, 5][c];
@@ -242,6 +264,15 @@
   const SPARK = ['#fff3b0', '#f5c542', '#ff8a2a', '#ffffff'];
   setInterval(() => { if (!document.hidden) FX.mote(); }, 420);
 
+  // A shockwave ring and a screen flash: the "blast" used on explosions, drum hits and big wins.
+  function blast(x, y, size) {
+    const d = document.createElement('div'); d.className = 'shock';
+    d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.setProperty('--s', size || 14);
+    $('app').appendChild(d); setTimeout(() => d.remove(), 750);
+  }
+  function flash() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+  function frameCenter() { return centerOf($('frame')); }
+
   /* ---------------- reels ---------------- */
   const reelsEl = $('reels'), frame = $('frame');
   const reelEls = [], cells = [];
@@ -291,16 +322,18 @@
     if (tease) setTimeout(() => { reel.classList.add('hot'); frame.classList.add('tease'); Sound.rise(1.2); }, dur - 1250);
     const end = K * h;
     const anim = strip.animate(
-      [{ transform: 'translateY(0)' }, { transform: 'translateY(' + (end + h * 0.16) + 'px)', offset: 0.93 }, { transform: 'translateY(' + end + 'px)' }],
-      { duration: dur, easing: 'cubic-bezier(.32,0,.3,1)', fill: 'forwards' });
+      [{ transform: 'translateY(0)', easing: 'ease-out' }, { transform: 'translateY(' + (-h * 0.34) + 'px)', offset: 0.09, easing: 'cubic-bezier(.5,0,.3,1)' },
+        { transform: 'translateY(' + (end + h * 0.2) + 'px)', offset: 0.93, easing: 'ease-out' }, { transform: 'translateY(' + end + 'px)' }],
+      { duration: dur, delay: c * 55, fill: 'both' });
     setTimeout(() => strip.classList.remove('blur'), dur * 0.8);
     return anim.finished.then(() => {
       reel.innerHTML = ''; reel.classList.remove('hot');
       cells[c] = fresh;
       fresh.forEach((el, i) => { setRow(el, i); reel.appendChild(el); });
       Sound.land(c);
+      reel.animate([{ filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 260 });
       if (scatHere) {
-        fresh.forEach(el => { if (el.dataset.sym === 'SCATTER') { el.classList.add('land'); FX.burst(...centerOf(el), 22, SPARK, 6); } });
+        fresh.forEach(el => { if (el.dataset.sym === 'SCATTER') { el.classList.add('land'); FX.burst(...centerOf(el), 22, SPARK, 6); blast(...centerOf(el), 5); } });
         Sound.pluck(4 + (scatBefore + scatHere) * 2, 0.5); Sound.pluck(7 + (scatBefore + scatHere) * 2, 0.4, 0.08);
       }
     });
@@ -330,7 +363,7 @@
       el.classList.remove('win', 'dim');
       if (winning.has(c + ',' + r)) { el.classList.add('boom'); FX.burst(...centerOf(el), 14, SPARK, 6); }
     });
-    Sound.drum(60, 0.9); document.getElementById('app').classList.add('shake');
+    Sound.drum(60, 0.9); document.getElementById('app').classList.add('shake'); blast(...frameCenter(), 16 + index * 4); if (index) flash();
     await sleep(330);
     document.getElementById('app').classList.remove('shake');
     // drop
@@ -428,22 +461,25 @@
     const app = $('app');
     openOverlay('<div class="bigwin' + (tier === 2 ? ' jackpot' : '') + '">' +
       (tier === 2 ? '<div class="beast">' + A.face('LION') + '</div>' : '') +
-      '<h2>' + title + '</h2><div class="big" id="bwAmt">0</div><small>TAP TO COLLECT</small></div>', true);
+      '<h2>' + title + '</h2><div class="big" id="bwAmt">0</div><small>TAP TO COLLECT</small></div>' + (tier ? '<div class="bulbs"></div>' : ''), true);
+    frame.classList.add('lit'); flash(); blast(innerWidth / 2, innerHeight / 2, 30);
+    if (tier === 2) for (let i = 1; i < 5; i++) setTimeout(() => { blast(innerWidth * Math.random(), innerHeight * Math.random(), 18); flash(); Sound.djembe('bass', Sound.ctx ? Sound.ctx.currentTime : 0, 0.8, 0); }, i * 450);
     if (tier === 2) { Sound.play('lion', 1); app.classList.add('rumble'); setTimeout(() => app.classList.remove('rumble'), 1500); }
     else if (tier === 1) Sound.play('buffalo', 0.9);
     else Sound.play('leopard', 0.9);
     FX.coins([60, 140, 320][tier], [700, 1600, 3600][tier]);
     FX.burst(innerWidth / 2, innerHeight / 2, 80, SPARK, 14);
     const amt = $('bwAmt'), ms = [1800, 3000, 5200][tier];
-    const rolls = setInterval(() => Sound.pluck(Math.floor(Math.random() * 9), 0.18), 110);
+    let roll = 0;
+    const rolls = setInterval(() => { roll++; Sound.coin(Math.random() * 1.6 - 0.8); if (roll % 2 === 0) Sound.pluck(Math.min(12, Math.floor(roll / 6)), 0.16); if (tier && roll % 3 === 0) Sound.bell(tier === 2 ? 1568 : 1319, 0.16); }, 85);
     let closed;
     const tapped = new Promise(r => { closed = r; });
     setTimeout(() => { overlay.onclick = () => { amt._skip = true; closed(); }; }, 350);
     await Promise.race([tween(amt, 0, amount, ms), tapped]);
     clearInterval(rolls); amt.textContent = fmt(amount);
-    Sound.run(5, 5, 0.06, 0.4);
+    Sound.run(5, 5, 0.06, 0.4); Sound.bell(1047, 0.3); Sound.bell(1568, 0.25, 0.12); Sound.bell(2093, 0.25, 0.24); flash();
     await Promise.race([sleep(tier === 2 ? 2600 : 1500), tapped]);
-    closeOverlay();
+    closeOverlay(); frame.classList.remove('lit');
   }
 
   async function pickBonus(bet) {
@@ -479,10 +515,34 @@
     return amount;
   }
 
+  // War Drum: an instant prize that can wake on a spin that won nothing.
+  async function drumBlast(mult, bet) {
+    const amount = mult * bet, app = $('app');
+    setStatus('THE WAR DRUM SPEAKS', true);
+    const d = document.createElement('div'); d.className = 'wardrum'; d.innerHTML = A.face('DRUM'); frame.appendChild(d);
+    frame.classList.add('lit');
+    await sleep(380);
+    const beats = mult >= 10 ? 5 : mult >= 3 ? 4 : 3;
+    for (let i = 0; i < beats; i++) {
+      d.classList.remove('pound'); void d.offsetWidth; d.classList.add('pound');
+      Sound.djembe('bass', Sound.ctx ? Sound.ctx.currentTime : 0, 1, 0); Sound.djembe('slap', Sound.ctx ? Sound.ctx.currentTime : 0, 0.5, 0);
+      blast(...frameCenter(), 12 + i * 5); FX.burst(...frameCenter(), 26, SPARK, 9 + i * 2);
+      app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
+      await sleep(i === beats - 2 ? 150 : 270);
+    }
+    flash(); d.remove(); app.classList.remove('shake');
+    pop('<small>DRUM BLAST ×' + mult + '</small>+' + fmt(amount));
+    Sound.play('buffalo', 0.9, 2); Sound.run(2, 6, 0.06, 0.35); FX.coins(20 + mult * 6, 500); FX.stars(...frameCenter(), 30);
+    bumpWin(amount);
+    await sleep(1200);
+    frame.classList.remove('lit');
+    return amount;
+  }
+
   async function startBonus(bet) {
     setStatus('THE GREAT MIGRATION BEGINS', true);
     for (const col of cells) col.forEach(el => { if (el.dataset.sym === 'SCATTER') { el.classList.add('win'); FX.burst(...centerOf(el), 40, SPARK, 9); } });
-    Sound.play('elephant', 1);
+    Sound.play('elephant', 1); flash(); blast(...frameCenter(), 26); frame.classList.add('lit'); setTimeout(() => frame.classList.remove('lit'), 1600);
     const app = $('app'); app.classList.add('rumble'); setTimeout(() => app.classList.remove('rumble'), 1500);
     await sleep(1500);
     clearMarks();
@@ -522,6 +582,7 @@
     if (!force || free) return res;
     const want = force; force = null;
     if (want === 'five') { state.meter = ['LION', 'ELEPHANT', 'LEOPARD', 'RHINO']; drawMeter(); for (let i = 0; i < 5000 && res.animals.indexOf('BUFFALO') < 0; i++) res = E.spin(Math.random, false); }
+    if (want === 'drum') { for (let i = 0; i < 5000 && (res.steps.length || res.scatters >= 3); i++) res = E.spin(Math.random, false); res.drum = 5; }
     if (want === 'bonus') for (let i = 0; i < 20000 && res.scatters < 3; i++) res = E.spin(Math.random, false);
     if (want === 'jackpot') for (let i = 0; i < 400000 && res.pay < 600; i++) res = E.spin(Math.random, false);
     return res;
@@ -557,7 +618,8 @@
     $('btnSpin').classList.add('busy'); drawBet(); clearMarks(); $('pop').innerHTML = '';
     setStatus(free ? 'FREE SPIN · ' + state.free.left + ' LEFT' : 'GOOD LUCK', free);
     if (free) setLadder(-1);
-    spinSound(free);
+    spinSound(free); Sound.lever();
+    const paw = $('btnSpin'); paw.classList.remove('stomp'); void paw.offsetWidth; paw.classList.add('stomp'); blast(...centerOf(paw), 5);
 
     const res = rollResult(free);
     await spinTo(res.start, free || auto);
@@ -569,6 +631,16 @@
       await showStep(res.steps[i], amount, free, i);
     }
     if (res.steps.length > 2) toast(res.steps.length + ' drops in a row!');
+    if (!free && !res.steps.length && res.scatters < E.SCATTERS_NEEDED) {
+      const dm = res.drum || E.drumPrize(Math.random);
+      if (dm) total += await drumBlast(dm, bet);
+    }
+    // hot streak: wins in a row set the frame alight and pay extra experience
+    streak = total > 0 ? streak + 1 : 0;
+    frame.classList.toggle('fire', streak >= 3);
+    if (streak === 3) { toast('HOT STREAK ×3  ·  +30 XP'); addXp(30); Sound.run(4, 5, 0.05, 0.3); }
+    if (streak === 5) { toast('ON FIRE ×5  ·  +80 XP'); addXp(80); Sound.play('leopard', 0.9); flash(); }
+    if (streak > 5 && streak % 5 === 0) { toast('UNSTOPPABLE ×' + streak + '  ·  +120 XP'); addXp(120); flash(); }
 
     // Big Five collection
     let fresh = 0;
@@ -631,8 +703,9 @@
       '<li><b>243 ways.</b> Match a symbol on 3 or more reels in a row from the left — any position counts.</li>' +
       '<li><b>Wild Sun</b> lands on the middle three reels and stands in for any animal or relic.</li>' +
       '<li><b>The Great Migration.</b> 3 Bonus symbols award ' + E.FREE_SPINS + ' free spins. Wins explode, new symbols drop in, and each drop raises the multiplier: ' + E.LADDER_FREE.map(m => '×' + m).join(' → ') + '.</li>' +
+      '<li><b>War Drum.</b> A spin that wins nothing can wake the drum for an instant prize of ×1 to ×25 your bet.</li>' +
       '<li><b>Collect the Big Five.</b> Win with each of the five animals to pick a shield worth up to ×50 your bet.</li>' +
-      '<li><b>Rise in rank.</b> Every spin earns experience. New levels pay coins and unlock bigger bets.</li>' +
+      '<li><b>Rise in rank.</b> Every spin earns experience, and win streaks of 3 and 5 earn extra. New levels pay coins and unlock bigger bets.</li>' +
       '</ul><p style="font-size:12px;opacity:.7">Play-money game for fun. Coins have no cash value.</p>' +
       '<button class="cta" id="infoGo">PLAY</button></div>');
     $('infoGo').addEventListener('click', closeOverlay);

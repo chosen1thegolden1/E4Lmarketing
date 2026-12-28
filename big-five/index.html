@@ -68,7 +68,11 @@
       <div class="rank-badge"><span id="levelNum">1</span></div>
       <div class="rank-info"><b id="rankName">Tracker</b><div class="xp"><i id="xpBar"></i></div></div>
     </div>
-    <h1 class="logo"><span>BIG</span><em>FIVE</em></h1>
+    <h1 class="logo" aria-label="Big Five">
+      <svg class="crown" viewBox="0 0 120 50" aria-hidden="true"><path d="M14 44 L6 12 L32 28 L46 4 L60 26 L74 4 L88 28 L114 12 L106 44 Z" fill="url(#bf-gold)" stroke="#4a1a00" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="40" width="92" height="8" rx="3" fill="url(#bf-gold)" stroke="#4a1a00" stroke-width="2"/><circle cx="60" cy="30" r="5" fill="#e0263a" stroke="#4a1a00" stroke-width="1.5"/><circle cx="34" cy="35" r="3.2" fill="#1fb07a"/><circle cx="86" cy="35" r="3.2" fill="#1fb07a"/><circle cx="6" cy="11" r="4" fill="#fff3b0"/><circle cx="46" cy="4" r="4" fill="#fff3b0"/><circle cx="74" cy="4" r="4" fill="#fff3b0"/><circle cx="114" cy="11" r="4" fill="#fff3b0"/></svg>
+      <span class="word"><span>BIG</span><i></i><em>FIVE</em></span>
+      <small>Kings of the Savanna</small>
+    </h1>
     <div class="top-right">
       <div class="coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f5c542" stroke="#8a5a00" stroke-width="1.5"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8a5a00" stroke-width="1"/></svg><b id="balance">0</b></div>
       <button class="icon-btn" id="btnInfo" aria-label="Paytable">i</button>
@@ -94,7 +98,21 @@
       <div class="bet-row"><button id="betDown" aria-label="Lower bet">−</button><b id="bet">10</b><button id="betUp" aria-label="Raise bet">+</button></div>
     </div>
     <button class="auto" id="btnAuto">AUTO</button>
-    <button class="spin" id="btnSpin" aria-label="Spin"><span id="spinLabel">SPIN</span></button>
+    <button class="spin" id="btnSpin" aria-label="Spin">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><radialGradient id="paw-fill" cx=".4" cy=".3" r=".8"><stop offset="0" class="paw-hi"/><stop offset=".55" class="paw-mid"/><stop offset="1" class="paw-lo"/></radialGradient></defs>
+        <g fill="#fff8e1" stroke="#4a1a00" stroke-width="1.5"><path d="M10 30 L15 14 L24 32 Z"/><path d="M38 8 L46 -6 L52 10 Z" transform="translate(0 6)"/><path d="M68 16 L74 0 L82 14 Z"/><path d="M96 32 L105 14 L110 30 Z"/></g>
+        <g fill="url(#paw-fill)" stroke="url(#bf-gold)" stroke-width="4">
+          <ellipse cx="19" cy="50" rx="12" ry="15.5" transform="rotate(-24 19 50)"/>
+          <ellipse cx="44" cy="30" rx="13" ry="17" transform="rotate(-8 44 30)"/>
+          <ellipse cx="76" cy="30" rx="13" ry="17" transform="rotate(8 76 30)"/>
+          <ellipse cx="101" cy="50" rx="12" ry="15.5" transform="rotate(24 101 50)"/>
+          <path d="M60 52 C74 52 82 60 90 68 C100 78 104 88 100 98 C95 112 78 114 60 110 C42 114 25 112 20 98 C16 88 20 78 30 68 C38 60 46 52 60 52 Z"/>
+        </g>
+        <path d="M34 72 C42 62 52 58 62 58" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <span id="spinLabel">SPIN</span>
+    </button>
     <button class="auto" id="btnMax">MAX</button>
     <div class="panel winbox">
       <label id="winLabel">WIN</label>
@@ -102,6 +120,7 @@
     </div>
   </footer>
 
+  <div id="flash"></div>
   <canvas id="fx"></canvas>
   <div id="overlay" hidden></div>
   <div id="toast"></div>
