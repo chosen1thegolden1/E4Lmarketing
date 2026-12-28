@@ -19,6 +19,19 @@
     balance: 5000, betIdx: 0, xp: 0, level: 1, meter: [], sound: true,
     lastDaily: '', streak: 0, spins: 0, biggest: 0
   }, load());
+  // --- leaderboard stats ---
+  const xpNeed = lvl => 120 + lvl * 90;
+  const WEEK_MS = 6048e5, weekStart = () => Math.floor((Date.now() - 3456e5) / WEEK_MS) * WEEK_MS + 3456e5;     // weeks run Monday 00:00 UTC
+  if (!state.pid) state.pid = Math.random().toString(36).slice(2, 10);
+  if (!state.name) state.name = 'Ranger-' + Math.floor(1000 + Math.random() * 9000);
+  if (state.totalXp == null) { let t = state.xp; for (let l = 1; l < state.level; l++) t += xpNeed(l); state.totalXp = t; }
+  ['bestX', 'bestStreak', 'maxWins', 'bonuses'].forEach(k => { if (state[k] == null) state[k] = 0; });
+  function week() {            // this week's tallies, reset when a new week starts
+    const id = weekStart();
+    if (!state.week || state.week.id !== id) state.week = { id, xp: 0, won: 0, best: 0, spins: 0 };
+    return state.week;
+  }
+  week();
   if (state.volMusic == null) state.volMusic = 0.8;
   if (state.volSfx == null) state.volSfx = 1;
   // Low Data Mode: lighter motion and no large downloads. On by default when the device asks to save data.
@@ -536,7 +549,6 @@
     FX.stars(...centerOf(w), 12);
     tween($('win'), winShown, winShown + add, 450); winShown += add;
   }
-  const xpNeed = lvl => 120 + lvl * 90;
   function drawRank() {
     $('levelNum').textContent = state.level;
     $('rankName').textContent = RANKS[Math.min(RANKS.length - 1, Math.floor((state.level - 1) / 2))];
@@ -568,7 +580,7 @@
   }
 
   function addXp(n) {
-    state.xp += n;
+    state.xp += n; state.totalXp += n; week().xp += n;
     // a "+XP" chip floats up from the rank badge, which pulses as the bar fills
     const box = $('rankBox'), r = box.getBoundingClientRect(), chip = document.createElement('span');
     chip.className = 'xp-chip' + (n >= 30 ? ' big' : ''); chip.textContent = '+' + Math.round(n) + ' XP';
@@ -689,7 +701,7 @@
     await waitFor($('pickGo'), 2500);
     closeOverlay();
     state.meter = []; drawMeter();
-    if (animal === 'LION') await maxWin(amount);
+    if (animal === 'LION') { state.maxWins++; await maxWin(amount); }
     return amount;
   }
 
@@ -891,6 +903,7 @@
     // hot streak: wins in a row set the frame alight and pay extra experience
     streak = total > 0 ? streak + 1 : 0;
     frame.classList.toggle('fire', streak >= 3);
+    if (streak > state.bestStreak) state.bestStreak = streak;
     if (streak === 3) { toast('HOT STREAK ×3  ·  +30 XP'); addXp(30); Sound.run(4, 5, 0.05, 0.3); }
     if (streak === 5) { toast('ON FIRE ×5  ·  +80 XP'); addXp(80); Sound.play('leopard', 0.9); flash(); }
     if (streak > 5 && streak % 5 === 0) { toast('UNSTOPPABLE ×' + streak + '  ·  +120 XP'); addXp(120); flash(); }
@@ -903,6 +916,8 @@
     if (total > 0) {
       state.balance += total; drawBalance();
       if (total > state.biggest) state.biggest = total;
+      const wk = week(); wk.won += total; if (total > wk.best) wk.best = total;
+      if (total / bet > state.bestX) state.bestX = Math.round(total / bet * 10) / 10;
       await celebrate(total, bet);
     }
     if (state.meter.length >= 5) {
@@ -914,8 +929,8 @@
 
     if (free) {
       if (!state.free.bush && res.scatters >= E.SCATTERS_NEEDED) { state.free.left += E.FREE_RETRIGGER; toast('+' + E.FREE_RETRIGGER + ' FREE SPINS'); Sound.play('elephant', 0.8, 2.5); await sleep(900); }
-    } else if (res.scatters >= E.SCATTERS_NEEDED) await startBonus(bet);
-    else if (res.herd >= E.BUSH_HERD) await startBush(bet);
+    } else if (res.scatters >= E.SCATTERS_NEEDED) { state.bonuses++; await startBonus(bet); }
+    else if (res.herd >= E.BUSH_HERD) { state.bonuses++; await startBush(bet); }
     if (state.free && state.free.left <= 0) await endBonus();
 
     save();
@@ -956,6 +971,67 @@
     if (state.bonusBet) { Sound.run(2, 5, 0.05, 0.3); FX.stars(...centerOf($('btnBoost')), 16); toast('BONUS BET ON · more Bonus symbols'); }
     else Sound.drum(120, 0.4);
   });
+  /* ---------------- leaderboard ---------------- */
+  // Scores live on this device until a shared server is connected: set BOARD.url to a service that
+  // accepts POST {entry} and returns GET ?board=week|all as a list of entries, and every player appears here.
+  const BOARD = { url: '' };
+  const rankOf = lvl => RANKS[Math.min(RANKS.length - 1, Math.floor((lvl - 1) / 2))];
+  const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  function myEntry() {
+    const w = week();
+    return { pid: state.pid, name: state.name, level: state.level, xp: Math.round(state.totalXp), coins: Math.round(state.balance), best: Math.round(state.biggest),
+      weekId: w.id, weekXp: Math.round(w.xp), weekWon: Math.round(w.won), weekBest: Math.round(w.best) };
+  }
+  async function fetchBoard(kind) {
+    const me = myEntry();
+    let rows = [];
+    if (BOARD.url) {
+      try {
+        await fetch(BOARD.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(me) });
+        rows = await (await fetch(BOARD.url + '?board=' + kind + '&week=' + me.weekId)).json();
+      } catch (e) { rows = []; }
+    }
+    rows = rows.filter(r => r.pid !== me.pid).concat(me);
+    const key = kind === 'week' ? 'weekXp' : 'xp';
+    return rows.sort((a, b) => b[key] - a[key]).slice(0, 50);
+  }
+  function boardHtml(rows, kind) {
+    const wk = kind === 'week';
+    return '<div class="lb-head"><span>#</span><span>Player</span><span>XP</span><span>' + (wk ? 'Won' : 'Coins') + '</span><span>Best win</span></div>' +
+      rows.map((r, i) => '<div class="lb-row' + (r.pid === state.pid ? ' me' : '') + (i < 3 ? ' top t' + i : '') + '"><span class="pos">' + (i + 1) + '</span>' +
+        '<span class="who"><b>' + esc(r.name) + (r.pid === state.pid ? ' <em>YOU</em>' : '') + '</b><small>Lv ' + r.level + ' · ' + rankOf(r.level) + '</small></span>' +
+        '<span>' + fmt(wk ? r.weekXp : r.xp) + '</span><span>' + fmt(wk ? r.weekWon : r.coins) + '</span><span>' + fmt(wk ? r.weekBest : r.best) + '</span></div>').join('') +
+      (BOARD.url ? '' : '<p class="lb-note">Showing this device only. Other players will appear here once the shared leaderboard is switched on.</p>');
+  }
+  function recordsHtml() {
+    const tiles = [['Level', state.level + ' · ' + rankOf(state.level)], ['Total XP', fmt(Math.round(state.totalXp))], ['Coins', fmt(Math.round(state.balance))], ['Biggest win', fmt(Math.round(state.biggest))],
+      ['Best multiplier', '×' + state.bestX], ['Longest hot streak', state.bestStreak + ' wins'], ['Spins', fmt(state.spins)], ['Bonus rounds', fmt(state.bonuses)], ['Max Wins', fmt(state.maxWins)], ['Daily streak', state.streak + (state.streak === 1 ? ' day' : ' days')]];
+    return '<div class="lb-tiles">' + tiles.map(t => '<div><small>' + t[0] + '</small><b>' + t[1] + '</b></div>').join('') + '</div>';
+  }
+  $('btnBoard').addEventListener('click', async () => {
+    if (busy || !overlay.hidden) return;
+    Sound.init(); Sound.run(2, 4, 0.05, 0.25);
+    const left = weekStart() + WEEK_MS - Date.now(), d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5);
+    openOverlay('<div class="card board"><h2>Leaderboard</h2><p class="lb-season">Weekly hunt ends in <b>' + d + 'd ' + h + 'h</b></p>' +
+      '<label class="lb-name"><span>Playing as</span><input id="lbName" maxlength="16" autocomplete="off" spellcheck="false" value="' + esc(state.name) + '" aria-label="Your display name"></label>' +
+      '<div class="lb-tabs" role="tablist"><button data-t="week" class="on">THIS WEEK</button><button data-t="all">ALL TIME</button><button data-t="me">MY RECORDS</button></div>' +
+      '<div id="lbBody" class="lb-body"></div><button class="cta" id="lbGo">CLOSE</button></div>');
+    let tab = 'week';
+    const draw = async () => {
+      const body = $('lbBody'); if (!body) return;
+      if (tab === 'me') { body.innerHTML = recordsHtml(); return; }
+      body.innerHTML = '<p class="lb-note">Loading…</p>';
+      const rows = await fetchBoard(tab);
+      if ($('lbBody') && tab !== 'me') $('lbBody').innerHTML = boardHtml(rows, tab);
+    };
+    overlay.querySelectorAll('.lb-tabs button').forEach(b => b.addEventListener('click', () => {
+      tab = b.dataset.t; overlay.querySelectorAll('.lb-tabs button').forEach(o => o.classList.toggle('on', o === b)); Sound.pluck(4, 0.25); draw();
+    }));
+    $('lbName').addEventListener('change', e => { const v = e.target.value.trim().slice(0, 16); state.name = v || state.name; state.named = true; e.target.value = state.name; save(); draw(); });
+    $('lbGo').addEventListener('click', () => { save(); closeOverlay(); });
+    draw();
+  });
+
   // Settings: music and effects volume, mute, Low Data Mode
   $('btnSound').addEventListener('click', () => {
     if (busy || !overlay.hidden) return;
@@ -1031,6 +1107,17 @@
       await waitFor($('rulesGo'));
       Sound.toGame(2.5); Sound.fill(true);
     } else Sound.toGame(9);      // returning players still get a taste of the score before it fades
+    if (!state.named) {          // choose the name shown on the leaderboard
+      openOverlay('<div class="card namecard"><h2>Name Your Legend</h2><p>Choose the name other players will see on the leaderboard. You can change it there any time.</p>' +
+        '<input id="nameIn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="' + esc(state.name) + '" aria-label="Your username">' +
+        '<button class="cta" id="nameGo">START PLAYING</button></div>');
+      const inp = $('nameIn');
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('nameGo').click(); });
+      await waitFor($('nameGo'));
+      const v = inp.value.trim().slice(0, 16);
+      if (v) state.name = v;
+      state.named = true; save(); Sound.run(2, 5, 0.06, 0.3);
+    }
     closeOverlay();
     if (state.lastDaily === today) return;
     const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
