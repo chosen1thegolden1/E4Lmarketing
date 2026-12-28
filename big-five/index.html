@@ -69,7 +69,26 @@
       <div class="rank-info"><b id="rankName">Tracker</b><div class="xp"><i id="xpBar"></i></div></div>
     </div>
     <h1 class="logo" aria-label="Big Five">
-      <svg class="crown" viewBox="0 0 120 50" aria-hidden="true"><path d="M14 44 L6 12 L32 28 L46 4 L60 26 L74 4 L88 28 L114 12 L106 44 Z" fill="url(#bf-gold)" stroke="#4a1a00" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="40" width="92" height="8" rx="3" fill="url(#bf-gold)" stroke="#4a1a00" stroke-width="2"/><circle cx="60" cy="30" r="5" fill="#e0263a" stroke="#4a1a00" stroke-width="1.5"/><circle cx="34" cy="35" r="3.2" fill="#1fb07a"/><circle cx="86" cy="35" r="3.2" fill="#1fb07a"/><circle cx="6" cy="11" r="4" fill="#fff3b0"/><circle cx="46" cy="4" r="4" fill="#fff3b0"/><circle cx="74" cy="4" r="4" fill="#fff3b0"/><circle cx="114" cy="11" r="4" fill="#fff3b0"/></svg>
+      <svg class="crown" viewBox="0 -8 120 60" aria-hidden="true">
+        <defs>
+          <linearGradient id="cr-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd95a"/><stop offset=".7" stop-color="#e09a12"/><stop offset="1" stop-color="#8a4a00"/></linearGradient>
+          <linearGradient id="cr-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3a00"/><stop offset="1" stop-color="#c8840e"/></linearGradient>
+          <linearGradient id="cr-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f5b320"/><stop offset="1" stop-color="#7a3f00"/></linearGradient>
+          <radialGradient id="cr-ruby" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd0d6"/><stop offset=".3" stop-color="#ff3a52"/><stop offset="1" stop-color="#5a0010"/></radialGradient>
+          <radialGradient id="cr-em" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d8fff0"/><stop offset=".35" stop-color="#1fd08f"/><stop offset="1" stop-color="#04482f"/></radialGradient>
+          <radialGradient id="cr-pearl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff0b0"/><stop offset="1" stop-color="#b8860b"/></radialGradient>
+        </defs>
+        <path d="M22 42 L18 20 L36 31 L46 12 L60 30 L74 12 L84 31 L102 20 L98 42 Z" fill="url(#cr-in)"/>
+        <path d="M14 44 L6 12 L32 28 L46 4 L60 26 L74 4 L88 28 L114 12 L106 44 Z" fill="url(#cr-body)" stroke="#4a1a00" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M9 16 L30 30 L46 8 M60 28 L74 8 M88 30 L111 16" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M46 6 L60 28 L74 6 L88 28 L104 42 L16 42 Z" fill="#5a2a00" opacity=".22"/>
+        <rect x="12" y="39" width="96" height="10" rx="4" fill="url(#cr-band)" stroke="#4a1a00" stroke-width="2"/>
+        <rect x="16" y="41" width="88" height="1.8" rx=".9" fill="#fff" opacity=".7"/>
+        <path d="M60 22 L67 30 L60 38 L53 30 Z" fill="url(#cr-ruby)" stroke="#4a1a00" stroke-width="1.4"/><path d="M60 22 L63 30 L60 38 M53 30 L67 30" stroke="#fff" stroke-opacity=".35" stroke-width=".7" fill="none"/>
+        <circle cx="34" cy="35" r="3.6" fill="url(#cr-em)" stroke="#4a1a00"/><circle cx="86" cy="35" r="3.6" fill="url(#cr-em)" stroke="#4a1a00"/>
+        <circle cx="6" cy="11" r="4.4" fill="url(#cr-pearl)" stroke="#4a1a00"/><circle cx="46" cy="4" r="4.4" fill="url(#cr-pearl)" stroke="#4a1a00"/><circle cx="74" cy="4" r="4.4" fill="url(#cr-pearl)" stroke="#4a1a00"/><circle cx="114" cy="11" r="4.4" fill="url(#cr-pearl)" stroke="#4a1a00"/>
+        <g fill="#fff"><path class="tw t1" d="M60 20 L61.6 28.4 L70 30 L61.6 31.6 L60 40 L58.4 31.6 L50 30 L58.4 28.4 Z"/><path class="tw t2" d="M46 -4 L47.2 2.8 L54 4 L47.2 5.2 L46 12 L44.8 5.2 L38 4 L44.8 2.8 Z"/><path class="tw t3" d="M114 4 L115 10 L121 11 L115 12 L114 18 L113 12 L107 11 L113 10 Z"/><path class="tw t4" d="M34 29 L35 34 L40 35 L35 36 L34 41 L33 36 L28 35 L33 34 Z"/></g>
+      </svg>
       <span class="word"><span>BIG</span><i></i><em>FIVE</em></span>
       <small>Kings of the Savanna</small>
     </h1>
@@ -96,6 +115,7 @@
     <div class="panel bet">
       <label>BET</label>
       <div class="bet-row"><button id="betDown" aria-label="Lower bet">−</button><b id="bet">10</b><button id="betUp" aria-label="Raise bet">+</button></div>
+      <button class="boost" id="btnBoost" aria-label="Bonus Bet: stake 25% more for more Bonus symbols">BONUS BET <b>+25%</b></button>
     </div>
     <button class="auto" id="btnAuto">AUTO</button>
     <button class="spin" id="btnSpin" aria-label="Spin">
