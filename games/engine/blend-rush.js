@@ -1,0 +1,479 @@
+(function () {
+'use strict';
+
+const CFG = window.GAME_CONFIG;
+const NS = 'e4lgame:' + CFG.slug + ':';
+const $ = id => document.getElementById(id);
+const DEBUG = /[?&]debug\b/.test(location.search);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const fmt = n => Math.round(n).toLocaleString('en-ZA').replace(/,/g, ' ');
+
+// Storage can be unavailable (private mode, sandboxed embeds); fall back to memory.
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ------------------------------------------------------------------ theme */
+const C = CFG.brand.colors;
+const root = document.documentElement.style;
+root.setProperty('--primary', C.primary); root.setProperty('--accent', C.accent);
+root.setProperty('--good', C.good); root.setProperty('--ink', C.ink);
+root.setProperty('--bg-top', C.bgTop); root.setProperty('--bg-bottom', C.bgBottom);
+
+/* ------------------------------------------------------------ ingredients */
+// Every item is drawn around (0,0) inside a circle of radius r.
+const KINDS = {
+  strawberry: { type: 'fruit', draw(c, r) {
+    c.fillStyle = '#E8334F'; c.beginPath(); c.moveTo(0, r);
+    c.bezierCurveTo(-r * 1.35, r * .1, -r * .95, -r * .95, 0, -r * .6);
+    c.bezierCurveTo(r * .95, -r * .95, r * 1.35, r * .1, 0, r); c.fill();
+    c.fillStyle = '#FFE0A8';
+    [[-.38, -.15], [.36, -.2], [0, .2], [-.22, .5], [.24, .48], [0, -.3]].forEach(p => {
+      c.beginPath(); c.ellipse(p[0] * r, p[1] * r, r * .055, r * .09, 0, 0, 7); c.fill();
+    });
+    c.fillStyle = '#17A673';
+    for (let i = -1; i <= 1; i++) { c.save(); c.translate(0, -r * .62); c.rotate(i * .9); c.beginPath(); c.ellipse(0, -r * .16, r * .14, r * .34, 0, 0, 7); c.fill(); c.restore(); }
+  } },
+  banana: { type: 'fruit', draw(c, r) {
+    c.lineCap = 'round'; c.strokeStyle = '#8A5A1E'; c.lineWidth = r * .5;
+    c.beginPath(); c.arc(0, -r * .75, r * 1.05, Math.PI * .2, Math.PI * .8); c.stroke();
+    c.strokeStyle = '#FFD23F'; c.lineWidth = r * .46;
+    c.beginPath(); c.arc(0, -r * .75, r * 1.05, Math.PI * .235, Math.PI * .765); c.stroke();
+    c.strokeStyle = '#FFE98A'; c.lineWidth = r * .1;
+    c.beginPath(); c.arc(0, -r * .82, r * 1.05, Math.PI * .32, Math.PI * .68); c.stroke();
+  } },
+  blueberry: { type: 'fruit', draw(c, r) {
+    c.fillStyle = '#4656D8'; c.beginPath(); c.arc(0, 0, r * .86, 0, 7); c.fill();
+    c.fillStyle = '#8E9BFF'; c.beginPath(); c.ellipse(-r * .34, -r * .36, r * .22, r * .13, -.7, 0, 7); c.fill();
+    c.fillStyle = '#2A2F8F'; c.beginPath();
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, d = (i % 2 ? .12 : .3) * r; c.lineTo(Math.cos(a) * d + r * .12, Math.sin(a) * d - r * .1); }
+    c.fill();
+  } },
+  mango: { type: 'fruit', draw(c, r) {
+    const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#FFC933'); g.addColorStop(.55, '#FF9F1C'); g.addColorStop(1, '#F2542D');
+    c.fillStyle = g; c.save(); c.rotate(-.5); c.beginPath(); c.ellipse(0, 0, r * .98, r * .72, 0, 0, 7); c.fill(); c.restore();
+    c.fillStyle = '#17A673'; c.save(); c.translate(r * .5, -r * .72); c.rotate(.6); c.beginPath(); c.ellipse(0, 0, r * .32, r * .13, 0, 0, 7); c.fill(); c.restore();
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(-r * .32, -r * .22, r * .22, r * .1, -.9, 0, 7); c.fill();
+  } },
+  spinach: { type: 'fruit', draw(c, r) {
+    c.fillStyle = '#17A673'; c.beginPath(); c.moveTo(0, r * .95);
+    c.bezierCurveTo(-r * 1.25, r * .3, -r * .8, -r * .9, 0, -r);
+    c.bezierCurveTo(r * .8, -r * .9, r * 1.25, r * .3, 0, r * .95); c.fill();
+    c.strokeStyle = '#B8F0D4'; c.lineWidth = r * .08; c.lineCap = 'round'; c.beginPath();
+    c.moveTo(0, r * .8); c.lineTo(0, -r * .7);
+    c.moveTo(0, r * .3); c.lineTo(-r * .4, 0); c.moveTo(0, r * .3); c.lineTo(r * .4, 0);
+    c.moveTo(0, -r * .15); c.lineTo(-r * .32, -r * .4); c.moveTo(0, -r * .15); c.lineTo(r * .32, -r * .4); c.stroke();
+  } },
+  scoop: { type: 'boost', draw(c, r) {
+    c.fillStyle = 'rgba(255,182,39,.3)'; c.beginPath(); c.arc(0, 0, r * 1.2, 0, 7); c.fill();
+    const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#FFE28A'); g.addColorStop(1, '#F5A300');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * .92, 0, 7); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = r * .1; c.stroke();
+    c.fillStyle = C.ink; c.beginPath();
+    c.moveTo(r * .12, -r * .62); c.lineTo(-r * .38, r * .1); c.lineTo(-r * .04, r * .1);
+    c.lineTo(-r * .14, r * .62); c.lineTo(r * .38, -r * .12); c.lineTo(r * .04, -r * .12); c.closePath(); c.fill();
+  } },
+  donut: { type: 'junk', draw(c, r) {
+    c.lineWidth = r * .62; c.strokeStyle = '#C98B4F'; c.beginPath(); c.arc(0, r * .06, r * .58, 0, 7); c.stroke();
+    c.strokeStyle = '#FF8FC0'; c.lineWidth = r * .5; c.beginPath(); c.arc(0, -r * .02, r * .58, 0, 7); c.stroke();
+    const cols = ['#fff', '#4656D8', '#FFD23F', '#17A673'];
+    for (let i = 0; i < 8; i++) { const a = i * .785 + .3; c.save(); c.translate(Math.cos(a) * r * .58, Math.sin(a) * r * .58 - r * .02); c.rotate(a * 2.3); c.fillStyle = cols[i % 4]; c.fillRect(-r * .1, -r * .035, r * .2, r * .07); c.restore(); }
+  } },
+  soda: { type: 'junk', draw(c, r) {
+    c.fillStyle = '#5A2D82'; rr(c, -r * .52, -r * .88, r * 1.04, r * 1.76, r * .2); c.fill();
+    c.fillStyle = '#C9C2D6'; rr(c, -r * .44, -r * .98, r * .88, r * .2, r * .08); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-r * .52, -r * .2); c.quadraticCurveTo(0, -r * .55, r * .52, -r * .05);
+    c.lineTo(r * .52, r * .25); c.quadraticCurveTo(0, -r * .2, -r * .52, r * .12); c.closePath(); c.fill();
+  } }
+};
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+const FRUITS = Object.keys(KINDS).filter(k => KINDS[k].type === 'fruit');
+const JUNK = Object.keys(KINDS).filter(k => KINDS[k].type === 'junk');
+
+// Pre-render each ingredient once: sprites for the canvas, data URLs for the HUD.
+const SPRITE = 96, sprites = {}, icons = {};
+Object.keys(KINDS).forEach(k => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = SPRITE;
+  const c = cv.getContext('2d'); c.translate(SPRITE / 2, SPRITE / 2); KINDS[k].draw(c, SPRITE * .36);
+  sprites[k] = cv; icons[k] = cv.toDataURL();
+});
+
+/* ------------------------------------------------------------------ sound */
+let actx = null, muted = store.get('muted', false);
+function beep(freq, dur, type, vol, slide) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const sfx = {
+  catch: n => beep(520 + n * 40, .09, 'triangle', .14),
+  other: () => beep(340, .07, 'triangle', .08),
+  junk: () => { beep(160, .28, 'sawtooth', .13, 70); if (navigator.vibrate) navigator.vibrate(120); },
+  blend: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .16, 'triangle', .14), i * 70)),
+  boost: () => beep(300, .35, 'square', .08, 1200),
+  tick: () => beep(880, .08, 'sine', .1),
+  over: () => [660, 523, 392].forEach((f, i) => setTimeout(() => beep(f, .22, 'triangle', .13), i * 140))
+};
+
+/* ----------------------------------------------------------------- canvas */
+const cv = $('cv'), ctx = cv.getContext('2d'), app = $('app');
+let W = 0, H = 0, U = 1; // U = size unit so the game scales with the screen
+function resize() {
+  const r = app.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = r.width; H = r.height; U = clamp(W / 400, .8, 1.15);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (S) S.px = clamp(S.px, cupW() / 2, W - cupW() / 2);
+}
+window.addEventListener('resize', resize);
+const cupW = () => 96 * U, cupH = () => 84 * U, cupY = () => H - 34 - cupH();
+
+/* ------------------------------------------------------------- game state */
+let S = null, raf = 0, last = 0;
+const G = CFG.game;
+
+function newOrder(prevName) {
+  const options = CFG.recipes.filter(r => r.name !== prevName);
+  const r = pick(options.length ? options : CFG.recipes);
+  const need = [];
+  Object.keys(r.items).forEach(k => { for (let i = 0; i < r.items[k]; i++) need.push({ kind: k, got: false }); });
+  return { name: r.name, color: r.color, need };
+}
+
+function startGame() {
+  S = {
+    running: false, time: G.duration, score: 0, lives: G.lives, boost: 0, streak: 0, orders: 0,
+    px: W / 2, tx: W / 2, spawnIn: .5, elapsed: 0, shake: 0, wobble: 0,
+    items: [], parts: [], texts: [], order: newOrder(), fill: 0
+  };
+  show(null); $('hud').hidden = false; renderHud(true);
+  countdown(() => { S.running = true; last = performance.now(); });
+  cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame);
+}
+
+function countdown(done) {
+  const el = $('count'); let n = 3; el.hidden = false;
+  (function step() {
+    el.textContent = n > 0 ? n : 'Go!'; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    sfx.tick();
+    if (n-- > 0) setTimeout(step, 620); else setTimeout(() => { el.hidden = true; done(); }, 450);
+  })();
+}
+
+function spawn() {
+  const p = clamp(S.elapsed / G.duration, 0, 1), r = Math.random();
+  let kind;
+  if (r < lerp(.1, .2, p)) kind = pick(JUNK);
+  else if (r > .955 && S.boost <= 0 && !S.items.some(i => i.kind === 'scoop')) kind = 'scoop';
+  else {
+    const missing = S.order.need.filter(n => !n.got).map(n => n.kind);
+    kind = missing.length && Math.random() < .62 ? pick(missing) : pick(FRUITS);
+  }
+  const rad = 25 * U;
+  S.items.push({
+    kind, r: rad, x: rand(rad + 8, W - rad - 8), y: -rad,
+    vy: lerp(.3, .56, p) * H * rand(.9, 1.12), rot: rand(-.4, .4), vr: rand(-1.6, 1.6)
+  });
+  S.spawnIn = lerp(.78, .4, p) * rand(.8, 1.2);
+}
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) { const a = rand(0, 6.28), v = rand(60, 260); S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: rand(.4, .8), max: .8, color, r: rand(3, 7) }); }
+}
+function floatText(x, y, text, color, big) { S.texts.push({ x: clamp(x, 60, W - 60), y, text, color, life: 1, big }); }
+
+function caught(it) {
+  const T = KINDS[it.kind].type, mult = S.boost > 0 ? 2 : 1, y = cupY() - 8;
+  if (T === 'junk') {
+    S.lives--; S.streak = 0; S.shake = .35; sfx.junk();
+    burst(it.x, y, '#5A2D82', 12); floatText(it.x, y, 'Junk!', '#B3122F');
+    if (S.lives <= 0) endGame('lives');
+  } else if (T === 'boost') {
+    S.boost = 7; sfx.boost(); burst(it.x, y, C.accent, 22); floatText(W / 2, H * .42, G.boostName + ' x2', C.accent, true);
+  } else {
+    const slot = S.order.need.find(n => n.kind === it.kind && !n.got);
+    if (slot) {
+      slot.got = true; const pts = 20 * mult; S.score += pts; S.wobble = .25;
+      const got = S.order.need.filter(n => n.got).length; sfx.catch(got);
+      burst(it.x, y, S.order.color, 8); floatText(it.x, y, '+' + pts, C.good);
+      if (got === S.order.need.length) completeOrder();
+    } else {
+      const pts = 5 * mult; S.score += pts; sfx.other(); floatText(it.x, y, '+' + pts, C.ink);
+    }
+  }
+  renderHud();
+}
+
+function completeOrder() {
+  S.streak++; S.orders++;
+  const bonus = (100 + 25 * Math.min(S.streak - 1, 4)) * (S.boost > 0 ? 2 : 1);
+  S.score += bonus; S.time = Math.min(G.duration, S.time + 2); sfx.blend();
+  burst(S.px, cupY(), S.order.color, 34);
+  floatText(W / 2, H * .42, S.order.name + '! +' + bonus, S.order.color, true);
+  const t = $('h-ticket'); t.classList.remove('done'); void t.offsetWidth; t.classList.add('done');
+  S.order = newOrder(S.order.name); renderHud(true);
+}
+
+function update(dt) {
+  S.elapsed += dt; S.time -= dt;
+  if (S.boost > 0) { S.boost -= dt; if (S.boost <= 0) renderHud(); }
+  if (S.time <= 0) { S.time = 0; return endGame('time'); }
+  if (keys.l) S.tx -= 520 * U * dt; if (keys.r) S.tx += 520 * U * dt;
+  S.tx = clamp(S.tx, cupW() / 2, W - cupW() / 2);
+  S.px += (S.tx - S.px) * Math.min(1, dt * 28);
+  S.spawnIn -= dt; if (S.spawnIn <= 0) spawn();
+  const top = cupY(), half = cupW() / 2;
+  for (let i = S.items.length - 1; i >= 0; i--) {
+    const it = S.items[i], prev = it.y; it.y += it.vy * dt; it.rot += it.vr * dt;
+    // Caught when the item crosses the rim of the cup while over its mouth.
+    if (prev + it.r * .4 < top + 14 && it.y + it.r * .4 >= top && Math.abs(it.x - S.px) < half - 2 + it.r * .35) { S.items.splice(i, 1); caught(it); if (!S.running) return; }
+    else if (it.y - it.r > H) S.items.splice(i, 1);
+  }
+  const want = S.order.need.filter(n => n.got).length / S.order.need.length;
+  S.fill += (want - S.fill) * Math.min(1, dt * 8);
+}
+
+function draw(dt) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if (S.shake > 0) { S.shake -= dt; ctx.translate(rand(-5, 5) * S.shake * 3, rand(-4, 4) * S.shake * 3); }
+  // floor shadow
+  ctx.fillStyle = 'rgba(42,18,56,.1)'; ctx.beginPath(); ctx.ellipse(S.px, H - 30, cupW() * .5, 8, 0, 0, 7); ctx.fill();
+  S.items.forEach(it => {
+    ctx.save(); ctx.translate(it.x, it.y);
+    if (KINDS[it.kind].type === 'junk') { ctx.fillStyle = 'rgba(179,18,47,.14)'; ctx.beginPath(); ctx.arc(0, 0, it.r * 1.25, 0, 7); ctx.fill(); }
+    ctx.rotate(it.rot); const s = it.r / .36; ctx.drawImage(sprites[it.kind], -s / 2, -s / 2, s, s); ctx.restore();
+  });
+  drawCup(dt);
+  for (let i = S.parts.length - 1; i >= 0; i--) {
+    const p = S.parts[i]; p.life -= dt; if (p.life <= 0) { S.parts.splice(i, 1); continue; }
+    p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  for (let i = S.texts.length - 1; i >= 0; i--) {
+    const t = S.texts[i]; t.life -= dt * (t.big ? .8 : 1.5); if (t.life <= 0) { S.texts.splice(i, 1); continue; }
+    t.y -= 46 * dt; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
+    ctx.font = '700 ' + (t.big ? 30 : 20) * U + 'px Fredoka, ui-rounded, system-ui, sans-serif';
+    ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.strokeText(t.text, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
+  }
+  ctx.globalAlpha = 1; ctx.restore();
+}
+
+function drawCup(dt) {
+  const w = cupW(), h = cupH(), x = S.px, y = cupY(), bw = w * .7;
+  if (S.wobble > 0) S.wobble -= dt;
+  ctx.save(); ctx.translate(x, y + h); ctx.scale(1 + Math.max(0, S.wobble) * .3, 1 - Math.max(0, S.wobble) * .3); ctx.translate(0, -h);
+  const body = () => { ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(bw / 2, h - 10); ctx.quadraticCurveTo(bw / 2, h, bw / 2 - 10, h); ctx.lineTo(-bw / 2 + 10, h); ctx.quadraticCurveTo(-bw / 2, h, -bw / 2, h - 10); ctx.closePath(); };
+  if (S.boost > 0) { ctx.shadowColor = C.accent; ctx.shadowBlur = 26; }
+  body(); ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.save(); body(); ctx.clip();
+  const lvl = h * (1 - .12 - S.fill * .8);
+  ctx.fillStyle = S.order.color; ctx.beginPath(); ctx.moveTo(-w, lvl);
+  for (let i = -w; i <= w; i += 8) ctx.lineTo(i, lvl + Math.sin(i * .09 + S.elapsed * 5) * 2.5);
+  ctx.lineTo(w, h); ctx.lineTo(-w, h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(-w * .34, 0, w * .09, h);
+  ctx.restore();
+  body(); ctx.lineWidth = 3.5; ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, -w / 2 - 5, -7, w + 10, 11, 5.5); ctx.fill();
+  ctx.fillStyle = '#fff'; rr(ctx, -bw * .42, h * .42, bw * .84, h * .3, 8); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 ' + 15 * U + 'px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.fillText(CFG.brand.cupText, 0, h * .58);
+  ctx.textBaseline = 'alphabetic'; ctx.restore();
+}
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (S.running) update(dt);
+  draw(dt);
+  if (S.running) { $('h-time').style.transform = 'scaleX(' + S.time / G.duration + ')'; $('h-time').classList.toggle('low', S.time < 10); }
+  if (S.running || S.parts.length || S.texts.length || !$('count').hidden) raf = requestAnimationFrame(frame);
+}
+
+function renderHud(rebuild) {
+  $('h-score').textContent = fmt(S.score);
+  const lives = $('h-lives');
+  if (lives.children.length !== G.lives) { lives.innerHTML = ''; for (let i = 0; i < G.lives; i++) lives.appendChild(document.createElement('i')); }
+  [].forEach.call(lives.children, (el, i) => el.classList.toggle('off', i >= S.lives));
+  const box = $('h-items');
+  if (rebuild) {
+    $('h-recipe').textContent = S.order.name; $('h-ticket').style.borderLeftColor = S.order.color; box.innerHTML = '';
+    S.order.need.forEach(n => { const im = new Image(); im.src = icons[n.kind]; im.alt = n.kind; box.appendChild(im); });
+  }
+  S.order.need.forEach((n, i) => box.children[i] && box.children[i].classList.toggle('got', n.got));
+  const b = $('h-boost'); b.hidden = S.boost <= 0; b.textContent = G.boostName + ' x2';
+}
+
+function endGame(why) {
+  if (!S.running) return;
+  S.running = false; sfx.over(); $('hud').hidden = true;
+  const best = store.get('best', 0); if (S.score > best) store.set('best', S.score);
+  store.set('plays', store.get('plays', 0) + 1);
+  setTimeout(() => showResult(S.score, S.score > best && best > 0, why), 650);
+}
+
+/* ------------------------------------------------------------------ input */
+const keys = { l: false, r: false };
+function pointer(e) { if (!S) return; const r = cv.getBoundingClientRect(); S.tx = e.clientX - r.left; }
+cv.addEventListener('pointerdown', e => { pointer(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+cv.addEventListener('pointermove', pointer);
+window.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = true; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = true; });
+window.addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = false; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = false; });
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+
+/* --------------------------------------------------------------- rewards */
+const REWARDS = CFG.rewards.slice().sort((a, b) => a.min - b.min);
+const tierFor = score => { let t = -1; REWARDS.forEach((r, i) => { if (score >= r.min) t = i; }); return t; };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const niceDate = ms => new Date(ms).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// A voucher is "current" while it is unexpired; today's voucher blocks a second claim.
+function currentVoucher() { const v = store.get('voucher', null); return v && v.expires > Date.now() ? v : null; }
+function todaysVoucher() { const v = currentVoucher(); return v && v.day === today() ? v : null; }
+
+function makeCode(tier) {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', buf = new Uint32Array(5); let s = '';
+  try { crypto.getRandomValues(buf); } catch (e) { for (let i = 0; i < 5; i++) buf[i] = Math.random() * 1e9; }
+  for (let i = 0; i < 5; i++) s += A[buf[i] % A.length];
+  return CFG.voucher.prefix + '-' + REWARDS[tier].tier[0].toUpperCase() + '-' + s;
+}
+
+function sendLead(event, v) {
+  const url = CFG.lead.webhookUrl; if (!url) return;
+  const r = REWARDS[v.tier];
+  try {
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({
+      event, first_name: v.name, phone: v.phone, marketing_consent: v.consent,
+      score: v.score, tier: r.tier, reward: r.title, voucher_code: v.code,
+      voucher_expires: new Date(v.expires).toISOString(), client: CFG.slug, game: G.title, source: 'e4l-games'
+    }) }).catch(e => console.error('webhook', e));
+  } catch (e) { console.error('webhook', e); }
+}
+
+/* --------------------------------------------------------------- screens */
+const SCREENS = ['s-start', 's-result', 's-claim', 's-voucher'];
+function show(id) { SCREENS.forEach(s => { $(s).hidden = s !== id; }); if (id) $(id).scrollTop = 0; }
+
+function buildStart() {
+  $('st-eyebrow').textContent = CFG.brand.name + ' · ' + CFG.brand.location;
+  const words = G.title.split(' '), h = $('st-title'); h.textContent = words[0] + ' ';
+  if (words.length > 1) { const em = document.createElement('em'); em.textContent = words.slice(1).join(' '); h.appendChild(em); }
+  $('st-tag').textContent = G.tagline;
+  const how = $('st-howto'); how.innerHTML = '';
+  [['strawberry', 'Catch what\u2019s on the order'], ['donut', 'Dodge the junk'], ['scoop', 'Grab the bolt for double points']].forEach(x => {
+    const d = document.createElement('div'), im = new Image(); im.src = icons[x[0]]; im.alt = ''; d.appendChild(im); d.appendChild(document.createTextNode(x[1])); how.appendChild(d);
+  });
+  ladder($('st-ladder'), -1);
+  $('st-play').textContent = 'Play \u2013 ' + G.duration + ' seconds';
+  const best = store.get('best', 0); $('st-best').textContent = best ? 'Your best: ' + fmt(best) : 'Drag the cup left and right. That\u2019s it.';
+  $('st-voucher').hidden = !currentVoucher();
+}
+
+function ladder(el, hit) {
+  el.innerHTML = '';
+  REWARDS.forEach((r, i) => {
+    const li = document.createElement('li'); if (i <= hit) li.className = 'hit';
+    const chip = document.createElement('span'); chip.className = 'chip t' + Math.min(i, 2); chip.textContent = r.tier;
+    const t = document.createElement('span'); t.textContent = r.title;
+    const p = document.createElement('span'); p.className = 'pts'; p.textContent = fmt(r.min) + '+';
+    li.appendChild(chip); li.appendChild(t); li.appendChild(p); el.appendChild(li);
+  });
+}
+
+let pending = null; // {score, tier} waiting to be claimed
+function showResult(score, isBest, why) {
+  const tier = tierFor(score), next = REWARDS[tier + 1], prevMin = tier >= 0 ? REWARDS[tier].min : 0;
+  pending = { score, tier };
+  $('rs-eyebrow').textContent = isBest ? 'New personal best' : why === 'lives' ? 'Too much junk' : 'Time\u2019s up';
+  const won = $('rs-won'); won.innerHTML = '';
+  if (tier >= 0) {
+    const chip = document.createElement('span'); chip.className = 'chip t' + Math.min(tier, 2); chip.textContent = REWARDS[tier].tier + ' unlocked';
+    const small = document.createElement('small'); small.textContent = REWARDS[tier].detail;
+    won.appendChild(chip); won.appendChild(document.createElement('br')); won.appendChild(document.createTextNode(REWARDS[tier].title)); won.appendChild(small);
+  } else won.textContent = 'So close. One more round?';
+  $('rs-next').hidden = !next;
+  if (next) { $('rs-nexttext').textContent = fmt(next.min - score) + ' more for ' + next.tier + ': ' + next.title; $('rs-bar').style.width = '0%'; }
+  const claim = $('rs-claim'), again = $('rs-again'), tv = todaysVoucher();
+  claim.hidden = tier < 0 && !tv;
+  if (tv && tv.redeemed) { claim.textContent = 'View today\u2019s reward'; claim.dataset.act = 'view'; }
+  else if (tv && tier > tv.tier) { claim.textContent = 'Upgrade my reward to ' + REWARDS[tier].tier; claim.dataset.act = 'upgrade'; }
+  else if (tv) { claim.textContent = 'View my reward'; claim.dataset.act = 'view'; }
+  else { claim.textContent = 'Claim my reward'; claim.dataset.act = 'claim'; }
+  again.textContent = next ? 'Play again for ' + next.tier : 'Play again';
+  again.className = claim.hidden ? 'btn primary' : 'btn ghost';
+  show('s-result');
+  // count the score up
+  const el = $('rs-score'), t0 = performance.now();
+  (function tick(now) { const k = clamp((now - t0) / 800, 0, 1); el.textContent = fmt(score * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
+  if (next) setTimeout(() => { $('rs-bar').style.width = clamp((score - prevMin) / (next.min - prevMin) * 100, 3, 100) + '%'; }, 60);
+}
+
+function showVoucher() {
+  const v = currentVoucher(); if (!v) return show('s-start');
+  const r = REWARDS[v.tier];
+  $('vc-tier').className = 'chip t' + Math.min(v.tier, 2); $('vc-tier').textContent = r.tier;
+  $('vc-title').textContent = r.title; $('vc-detail').textContent = r.detail; $('vc-code').textContent = v.code;
+  $('vc-meta').textContent = v.name + ' · valid until ' + niceDate(v.expires);
+  $('vc-terms').textContent = CFG.voucher.terms;
+  $('vc-stamp').hidden = !v.redeemed; $('vc-card').classList.toggle('used', !!v.redeemed);
+  $('vc-staff').hidden = !!v.redeemed; $('vc-pin').hidden = true; $('vc-pinerr').textContent = '';
+  show('s-voucher');
+}
+// A ticking clock makes a screenshot of the voucher easy for staff to spot.
+setInterval(() => { if (!$('s-voucher').hidden) $('vc-clock').textContent = new Date().toLocaleTimeString('en-ZA', { hour12: false }); }, 250);
+
+function issue(details) {
+  const v = Object.assign({ code: makeCode(pending.tier), tier: pending.tier, score: pending.score, day: today(),
+    expires: Date.now() + CFG.voucher.validDays * 864e5, redeemed: false }, details);
+  store.set('voucher', v); return v;
+}
+
+$('st-play').onclick = startGame;
+$('st-voucher').onclick = showVoucher;
+$('rs-again').onclick = startGame;
+$('vc-again').onclick = startGame;
+$('cl-back').onclick = () => show('s-result');
+$('rs-claim').onclick = function () {
+  const act = this.dataset.act, tv = todaysVoucher();
+  if (act === 'view') return showVoucher();
+  if (act === 'upgrade') { sendLead('reward_upgraded', issue({ name: tv.name, phone: tv.phone, consent: tv.consent })); return showVoucher(); }
+  $('cl-title').textContent = REWARDS[pending.tier].title; $('cl-consenttext').textContent = CFG.lead.marketingConsent;
+  $('cl-err').textContent = ''; show('s-claim'); $('cl-name').focus();
+};
+$('cl-form').onsubmit = e => {
+  e.preventDefault();
+  const name = $('cl-name').value.trim(); let phone = $('cl-phone').value.replace(/[^\d+]/g, '');
+  const digits = phone.replace(/\D/g, '');
+  if (name.length < 2) { $('cl-err').textContent = 'Add your first name so we know whose voucher it is.'; return; }
+  if (digits.length < 9 || digits.length > 15) { $('cl-err').textContent = 'That number looks too short. Try it like 082 123 4567.'; return; }
+  if (/^0\d{9}$/.test(phone)) phone = '+27' + phone.slice(1);
+  sendLead('reward_claimed', issue({ name, phone, consent: $('cl-consent').checked })); showVoucher();
+};
+$('vc-staff').onclick = () => { $('vc-pin').hidden = false; $('vc-staff').hidden = true; $('vc-pininput').value = ''; $('vc-pininput').focus(); };
+$('vc-pin').onsubmit = e => {
+  e.preventDefault();
+  if ($('vc-pininput').value !== String(CFG.voucher.staffPin)) { $('vc-pinerr').textContent = 'That PIN doesn\u2019t match.'; return; }
+  const v = currentVoucher(); if (!v) return;
+  v.redeemed = true; v.redeemedAt = Date.now(); store.set('voucher', v); sendLead('reward_redeemed', v); showVoucher();
+};
+function paintMute() { $('h-mute').textContent = '\u266A'; $('h-mute').classList.toggle('muted', muted); $('h-mute').title = muted ? 'Sound off' : 'Sound on'; }
+$('h-mute').onclick = () => { muted = !muted; store.set('muted', muted); paintMute(); };
+
+resize(); paintMute(); buildStart(); show('s-start');
+// Rebuild the start screen each time it is shown so "best" and the voucher link stay fresh.
+new MutationObserver(() => { if (!$('s-start').hidden) buildStart(); }).observe($('s-start'), { attributes: true, attributeFilter: ['hidden'] });
+if (DEBUG) window.__game = { state: () => S, cupY, cupW, end: () => { S.time = .01; } };
+})();

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="__INK__">
+<title>__TITLE__</title>
+<meta name="description" content="__DESCRIPTION__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<main id="app">
+  <canvas id="cv" aria-label="Game area"></canvas>
+
+  <div id="hud" hidden>
+    <div class="hud-row">
+      <div class="pill score"><span class="lbl">Score</span><b id="h-score">0</b></div>
+      <div class="pill lives" id="h-lives" aria-label="Lives"></div>
+      <button class="icon-btn" id="h-mute" aria-label="Toggle sound"></button>
+    </div>
+    <div class="timebar"><i id="h-time"></i></div>
+    <div class="ticket" id="h-ticket">
+      <span class="t-lbl">Order</span>
+      <b id="h-recipe"></b>
+      <span class="t-items" id="h-items"></span>
+    </div>
+    <div class="boost" id="h-boost" hidden></div>
+  </div>
+
+  <div id="count" hidden></div>
+
+  <section class="screen" id="s-start">
+    <p class="eyebrow" id="st-eyebrow"></p>
+    <h1 id="st-title"></h1>
+    <p class="lede" id="st-tag"></p>
+    <div class="howto" id="st-howto"></div>
+    <ol class="ladder" id="st-ladder"></ol>
+    <button class="btn primary" id="st-play"></button>
+    <button class="btn ghost" id="st-voucher" hidden>View my reward</button>
+    <p class="fine" id="st-best"></p>
+  </section>
+
+  <section class="screen" id="s-result" hidden>
+    <p class="eyebrow" id="rs-eyebrow"></p>
+    <div class="bigscore" id="rs-score">0</div>
+    <div class="won" id="rs-won"></div>
+    <div class="next" id="rs-next">
+      <div class="track"><i id="rs-bar"></i></div>
+      <p id="rs-nexttext"></p>
+    </div>
+    <button class="btn primary" id="rs-claim"></button>
+    <button class="btn ghost" id="rs-again"></button>
+  </section>
+
+  <section class="screen" id="s-claim" hidden>
+    <p class="eyebrow">Almost yours</p>
+    <h2 id="cl-title"></h2>
+    <p class="lede">Add your name and WhatsApp number. Your voucher appears straight away.</p>
+    <form id="cl-form" novalidate>
+      <label>First name<input id="cl-name" autocomplete="given-name" maxlength="40" required></label>
+      <label>WhatsApp number<input id="cl-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="082 123 4567" maxlength="20" required></label>
+      <label class="check"><input type="checkbox" id="cl-consent"><span id="cl-consenttext"></span></label>
+      <p class="err" id="cl-err" role="alert"></p>
+      <button class="btn primary" type="submit">Get my voucher</button>
+    </form>
+    <button class="btn ghost" id="cl-back">Back</button>
+    <p class="fine">We use your details to issue and verify this voucher.</p>
+  </section>
+
+  <section class="screen" id="s-voucher" hidden>
+    <p class="eyebrow">Show this at the till</p>
+    <div class="voucher" id="vc-card">
+      <div class="v-top">
+        <span class="chip" id="vc-tier"></span>
+        <span class="live"><i></i><span id="vc-clock"></span></span>
+      </div>
+      <h2 id="vc-title"></h2>
+      <p id="vc-detail"></p>
+      <div class="v-cut"></div>
+      <div class="code" id="vc-code"></div>
+      <p class="v-meta" id="vc-meta"></p>
+      <div class="stamp" id="vc-stamp" hidden>Redeemed</div>
+    </div>
+    <p class="fine" id="vc-terms"></p>
+    <button class="btn primary" id="vc-again">Play again</button>
+    <button class="btn ghost" id="vc-staff">Staff: mark as redeemed</button>
+    <form id="vc-pin" hidden>
+      <label>Staff PIN<input id="vc-pininput" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+      <p class="err" id="vc-pinerr" role="alert"></p>
+      <button class="btn primary" type="submit">Confirm redemption</button>
+    </form>
+  </section>
+</main>
+<script>window.GAME_CONFIG = __CONFIG__;</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

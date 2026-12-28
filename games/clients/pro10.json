@@ -1,0 +1,46 @@
+{
+  "slug": "pro10",
+  "brand": {
+    "name": "Pro10",
+    "location": "Central Square, Sandton",
+    "cupText": "PRO10",
+    "colors": {
+      "primary": "#E8336D",
+      "accent": "#FFB627",
+      "good": "#17A673",
+      "ink": "#2A1238",
+      "bgTop": "#FFF4E6",
+      "bgBottom": "#FFD6E4"
+    }
+  },
+  "game": {
+    "title": "Blend Rush",
+    "tagline": "Catch the order. Dodge the junk. Win a real reward at the counter.",
+    "duration": 60,
+    "lives": 3,
+    "boostName": "PRO BOOST"
+  },
+  "recipes": [
+    { "name": "Berry Blast", "color": "#E8336D", "items": { "strawberry": 3, "blueberry": 2 } },
+    { "name": "Mango Sunrise", "color": "#FFA41B", "items": { "mango": 3, "banana": 2 } },
+    { "name": "Green Machine", "color": "#17A673", "items": { "spinach": 3, "banana": 1, "mango": 1 } },
+    { "name": "Power Purple", "color": "#6A4BD6", "items": { "blueberry": 3, "banana": 2 } },
+    { "name": "Tropic Thunder", "color": "#FF7A3D", "items": { "mango": 2, "strawberry": 2, "banana": 1 } }
+  ],
+  "rewards": [
+    { "min": 500, "tier": "Bronze", "title": "Free protein boost", "detail": "Added to any smoothie you buy" },
+    { "min": 1500, "tier": "Silver", "title": "R10 off a large smoothie", "detail": "Any flavour on the menu" },
+    { "min": 2800, "tier": "Gold", "title": "Second smoothie half price", "detail": "Buy one, bring a friend" }
+  ],
+  "voucher": {
+    "prefix": "P10",
+    "validDays": 7,
+    "claimsPerDay": 1,
+    "staffPin": "1010",
+    "terms": "One reward per person per day. Redeem in store at Pro10, Central Square, Sandton. Not exchangeable for cash."
+  },
+  "lead": {
+    "webhookUrl": "",
+    "marketingConsent": "Yes, send me Pro10 specials on WhatsApp. I can opt out any time."
+  }
+}
