@@ -30,6 +30,14 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @keyframes twinkle { 50% { opacity: .25; } }
 .birds { animation: fly 38s linear infinite; }
 @keyframes fly { from { transform: translate(-120px, 330px); } to { transform: translate(1750px, 180px); } }
+.bg { position: absolute; inset: -3%; background: center 62% / cover no-repeat; transition: opacity 1.8s; animation: drift 40s ease-in-out infinite alternate; }
+.bg-day { background-image: url(img/bg-day.jpg); }
+.bg-night { background-image: url(img/bg-night.jpg); opacity: 0; }
+.night .bg-night { opacity: 1; } .night .bg-day { opacity: 0; }
+@keyframes drift { from { transform: scale(1) translateX(-1%); } to { transform: scale(1.08) translateX(1%); } }
+.glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(ellipse 60% 40% at 50% 62%, rgba(255, 190, 90, .35), transparent 70%); animation: breathe2 7s ease-in-out infinite; }
+.night .glow { background: radial-gradient(ellipse 60% 40% at 50% 40%, rgba(150, 120, 255, .3), transparent 70%); }
+@keyframes breathe2 { 50% { opacity: .45; } }
 .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(10, 2, 8, .72) 100%); pointer-events: none; }
 #dust { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; pointer-events: none; opacity: 0;
   background: radial-gradient(ellipse at 20% 100%, rgba(255, 190, 120, .5), transparent 55%), radial-gradient(ellipse at 75% 100%, rgba(255, 170, 100, .45), transparent 55%);
@@ -63,16 +71,16 @@ header { position: relative; z-index: 2; display: grid; grid-template-columns: 1
 main { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 4px 0; }
 .meter { display: flex; gap: clamp(6px, 2vw, 14px); align-items: center; padding: 5px 14px; border-radius: 99px; background: rgba(10, 4, 6, .6); box-shadow: inset 0 0 0 1.5px rgba(245, 197, 66, .55); }
 .meter .cap { font-family: Cinzel, serif; font-size: 10px; letter-spacing: .14em; color: var(--gold-hi); line-height: 1.15; text-align: right; }
-.med { width: clamp(34px, 9vw, 48px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #2a1418, #0a0406); box-shadow: inset 0 0 0 2px #5a4420; filter: grayscale(1) brightness(.5); transition: filter .4s, box-shadow .4s, transform .4s; }
+.med { width: clamp(36px, 9.5vw, 52px); aspect-ratio: 1; border-radius: 50%; filter: grayscale(1) brightness(.45); transition: filter .4s, box-shadow .4s, transform .4s; }
 .med svg { width: 100%; height: 100%; display: block; }
-.med.lit { filter: none; box-shadow: inset 0 0 0 2px var(--gold), 0 0 16px 2px rgba(255, 200, 80, .8); animation: medpop .6s; }
+.med.lit { filter: none; box-shadow: 0 0 18px 3px rgba(255, 200, 80, .85); animation: medpop .6s; }
 @keyframes medpop { 40% { transform: scale(1.4) rotate(-8deg); } }
 .status { font-family: Cinzel, serif; font-weight: 600; font-size: clamp(9px, 2.5vw, 13px); letter-spacing: .16em; color: var(--gold-hi); text-shadow: 0 1px 4px #000; text-align: center; padding: 0 10px; min-height: 1.2em; }
 .status.hot { color: #fff; animation: flash .8s infinite; }
 @keyframes flash { 50% { color: #ffcf5a; text-shadow: 0 0 14px #ff8a00; } }
 
 .stage { position: relative; display: flex; align-items: center; justify-content: center; }
-.frame { position: relative; width: var(--frame-w); aspect-ratio: 5 / 3; padding: clamp(8px, 1.6vw, 14px); border-radius: 18px;
+.frame { position: relative; width: var(--frame-w); aspect-ratio: 5 / 3; padding: clamp(6px, 1.1vw, 10px); border-radius: 20px;
   background:
     repeating-linear-gradient(45deg, #c8322b 0 8px, #f5c542 8px 16px, #14070c 16px 24px, #1f9d63 24px 32px, #f5c542 32px 40px, #14070c 40px 48px);
   box-shadow: 0 0 0 3px #4a1a00, 0 0 0 6px var(--gold), 0 0 0 8px #4a1a00, 0 18px 50px rgba(0, 0, 0, .7), 0 0 60px rgba(255, 160, 40, .25); }
@@ -80,18 +88,18 @@ main { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; fl
 .frame.tease { animation: tease .5s infinite; }
 @keyframes tease { 50% { box-shadow: 0 0 0 3px #4a1a00, 0 0 0 6px #fff, 0 0 0 8px #4a1a00, 0 18px 50px rgba(0, 0, 0, .7), 0 0 90px rgba(255, 200, 80, .9); } }
 .reels { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; border-radius: 10px; overflow: hidden;
-  background: linear-gradient(180deg, #0a0406, #1c0a14 50%, #0a0406); box-shadow: inset 0 0 0 2px var(--gold-lo), inset 0 0 30px #000; }
-.reel { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(60, 20, 30, .25) 50%, rgba(0, 0, 0, .55)); }
+  background: rgba(12, 4, 10, .62); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); box-shadow: inset 0 0 0 2px var(--gold-lo), inset 0 0 40px #000; }
+.reel { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(80, 30, 40, .12) 50%, rgba(0, 0, 0, .5)); }
 .reel.hot { box-shadow: inset 0 0 0 3px #ffcf5a, inset 0 0 40px rgba(255, 180, 60, .7); }
 .strip { position: absolute; inset: 0; will-change: transform; }
 .strip.blur { filter: blur(2.5px); }
 .cell { position: absolute; left: 0; top: 0; width: 100%; height: 33.3334%; padding: 3%; will-change: transform; }
 .cell.fall { transition: transform .42s cubic-bezier(.34, 1.35, .64, 1); }
-.cell svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+.cell svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .7)); }
 .cell.dim svg { filter: brightness(.35) saturate(.6); transition: filter .2s; }
 .cell.win { z-index: 2; }
 .cell.win::after { content: ''; position: absolute; inset: 6%; border-radius: 14%; pointer-events: none; mix-blend-mode: screen;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%) no-repeat; background-size: 250% 100%; animation: sheen .9s ease-in-out infinite; }
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .4) 50%, transparent 65%) no-repeat; background-size: 250% 100%; animation: sheen .9s ease-in-out infinite; }
 @keyframes sheen { from { background-position: 130% 0; } to { background-position: -130% 0; } }
 .cell.win svg { animation: winpulse .55s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffd15a) drop-shadow(0 0 3px #fff); }
 @keyframes winpulse { 50% { transform: scale(1.12) rotate(2deg); } }
