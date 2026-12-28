@@ -6,8 +6,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const fmt = n => Math.round(n).toLocaleString('en-US');
 
-  const BETS = [20, 40, 60, 100, 160, 200, 300, 400, 600, 1000, 1500, 2000];
-  const BET_LEVEL = [1, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10];            // level needed to unlock each bet
+  const BETS = [20, 40, 60, 100, 160, 200, 300, 400, 600, 1000, 1500, 2000, 3000, 5000, 10000, 20000];
+  const BET_LEVEL = [1, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 14, 17, 20];            // level needed to unlock each bet
   const RANKS = ['Tracker', 'Ranger', 'Warrior', 'Induna', 'Chief', 'Monarch of the Savanna'];
   const PRIZE_ANIMAL = {};       // smallest shield prize is the buffalo, the biggest the lion
   E.SHIELD_PRIZES.slice().sort((a, b) => a - b).forEach((p, i) => { PRIZE_ANIMAL[p] = ['BUFFALO', 'RHINO', 'LEOPARD', 'ELEPHANT', 'LION'][i]; });
@@ -257,6 +257,25 @@
       }
       this.kick();
     },
+    // A rocket climbs from the ground to (x, y) and bursts into a shell of sparks.
+    firework(x, y, colors) {
+      const g = 0.22, v0 = Math.sqrt(2 * g * Math.max(60, innerHeight - y)), frames = v0 / g;
+      this.parts.push({ x, y: innerHeight, vx: 0, vy: -v0, g, life: 1, dec: 1 / frames, r: 3, col: '#fff3b0', trail: true });
+      this.kick();
+      setTimeout(() => {
+        const n = 70, sp = 6 + Math.random() * 4;
+        for (let i = 0; i < n; i++) {
+          const a = i / n * 6.283, v = sp * (i % 3 ? 1 : 0.55);
+          this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.05, drag: 0.975, life: 1, dec: 0.011 + Math.random() * 0.006, r: 2.6, col: colors[i % colors.length], glow: true });
+        }
+        this.stars(x, y, 14); this.kick();
+        if (Sound.ctx) { Sound.djembe('bass', Sound.ctx.currentTime, 0.7, 0); Sound.bell(1400 + Math.random() * 900, 0.1); }
+      }, frames * 16.7);
+    },
+    volley(n) {
+      const sets = [['#ffd15a', '#fff3b0', '#ff9a2a'], ['#ff3a4a', '#ffd15a', '#fff'], ['#2fe08a', '#b8ff6a', '#fff3b0'], ['#5fe6d2', '#fff', '#b07aff']];
+      for (let i = 0; i < n; i++) setTimeout(() => this.firework(innerWidth * (0.1 + Math.random() * 0.8), innerHeight * (0.1 + Math.random() * 0.4), sets[Math.floor(Math.random() * sets.length)]), i * 170);
+    },
     mote() {            // slow drifting embers that keep the scene alive
       this.parts.push({ star: true, soft: true, x: Math.random() * innerWidth, y: innerHeight * (0.35 + Math.random() * 0.65), vx: (Math.random() - 0.5) * 0.4, vy: -0.25 - Math.random() * 0.5, g: 0, life: 1, dec: 0.004 + Math.random() * 0.004, r: 2 + Math.random() * 4, tw: Math.random() * 6, col: Math.random() < 0.5 ? '#ffd98a' : '#fff3b0' });
       this.kick();
@@ -267,14 +286,17 @@
       }
       this.kick();
     },
-    kick() { if (!this.running) { this.running = true; requestAnimationFrame(() => this.tick()); } },
+    kick() { if (!this.running) { this.running = true; this.last = 0; requestAnimationFrame(() => this.tick()); } },
     tick() {
       const x = this.c.getContext('2d'), d = this.d;
       x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight);
+      const now = performance.now(), k = Math.min(4, (now - (this.last || now - 16.7)) / 16.7) || 1; this.last = now;      // keep speed steady on slow devices
       this.parts = this.parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
-      if (this.parts.length > 900) this.parts.splice(0, this.parts.length - 900);
+      if (this.parts.length > 1500) this.parts.splice(0, this.parts.length - 1500);
       for (const p of this.parts) {
-        p.vy += p.g; p.x += p.vx; p.y += p.vy; p.life -= p.dec;
+        if (p.life - p.dec * k <= 0) { p.life = 0; continue; }
+        p.vy += p.g * k; if (p.drag) { const d = Math.pow(p.drag, k); p.vx *= d; p.vy *= d; } p.x += p.vx * k; p.y += p.vy * k; p.life -= p.dec * k;
+        if (p.trail && Math.random() < 0.7) this.parts.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 0.8, vy: 1, g: 0.03, life: 0.6, dec: 0.05, r: 1.8, col: '#ffb23a' });
         if (p.coin) {
           p.spin += 0.2; const w = Math.abs(Math.cos(p.spin)) * p.r + 1;
           x.fillStyle = '#a86a00'; x.beginPath(); x.ellipse(p.x, p.y + 1.5, w, p.r, 0, 0, 6.283); x.fill();
@@ -283,13 +305,14 @@
         } else if (p.star) {
           p.tw += 0.18;
           const k = (0.55 + 0.45 * Math.sin(p.tw)) * Math.min(1, p.life * 2) * (p.soft ? Math.min(1, (1 - p.life) * 6) * 0.7 : 1), r = p.r * (0.6 + 0.4 * Math.sin(p.tw));
-          x.globalAlpha = Math.max(0, k); x.fillStyle = p.col; x.shadowColor = p.col; x.shadowBlur = 12;
+          x.globalAlpha = Math.max(0, k); x.fillStyle = p.col; x.shadowColor = p.col; x.shadowBlur = this.parts.length > 200 ? 0 : 12;      // skip the costly glow when the screen is busy
           x.beginPath();
           for (let j = 0; j < 8; j++) { const a = j * 0.7854, rr = j % 2 ? r * 0.28 : r; x.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); }
           x.fill(); x.shadowBlur = 0; x.globalAlpha = 1;
         } else {
           x.globalAlpha = Math.max(0, p.life); x.fillStyle = p.col;
-          x.beginPath(); x.arc(p.x, p.y, p.r * p.life + 0.5, 0, 6.283); x.fill(); x.globalAlpha = 1;
+          if (p.glow) { x.globalAlpha = Math.max(0, p.life) * 0.28; x.beginPath(); x.arc(p.x, p.y, p.r * 3, 0, 6.283); x.fill(); x.globalAlpha = Math.max(0, p.life); }      // cheap halo, no blur
+          x.beginPath(); x.arc(p.x, p.y, p.r * (p.glow ? 0.5 + p.life * 0.5 : p.life) + 0.5, 0, 6.283); x.fill(); x.globalAlpha = 1;
         }
       }
       if (this.parts.length) requestAnimationFrame(() => this.tick()); else this.running = false;
@@ -564,6 +587,7 @@
       '<h2>' + title + '</h2><div class="big" id="bwAmt">0</div><small>TAP TO COLLECT</small></div>' + (tier ? '<div class="bulbs"></div>' : ''), true);
     frame.classList.add('lit'); flash(); blast(innerWidth / 2, innerHeight / 2, 30);
     if (tier === 2) for (let i = 1; i < 5; i++) setTimeout(() => { blast(innerWidth * Math.random(), innerHeight * Math.random(), 18); flash(); Sound.djembe('bass', Sound.ctx ? Sound.ctx.currentTime : 0, 0.8, 0); }, i * 450);
+    if (tier === 2) FX.volley(8);
     if (tier === 2) { Sound.play('lion', 1); app.classList.add('rumble'); setTimeout(() => app.classList.remove('rumble'), 1500); }
     else if (tier === 1) Sound.play('buffalo', 0.9);
     else Sound.play('leopard', 0.9);
@@ -598,6 +622,7 @@
       const x = innerWidth * (0.1 + Math.random() * 0.8), y = innerHeight * (0.1 + Math.random() * 0.8);
       blast(x, y, 14 + (n % 3) * 8); FX.burst(x, y, 40, SPARK, 11); FX.stars(innerWidth * Math.random(), innerHeight * Math.random(), 18);
       if (n % 2 === 0) flash();
+      FX.volley(n % 4 === 0 ? 4 : 1);
       if (Sound.ctx) Sound.djembe(n % 2 ? 'bass' : 'slap', Sound.ctx.currentTime, 0.8, 0);
       if (n === 5) Sound.play('leopard', 1); if (n === 9) Sound.play('rhino', 1); if (n === 13) { Sound.play('lion', 1, 5); Sound.play('buffalo', 1); }
     }, 420);
@@ -608,8 +633,8 @@
     setTimeout(() => { overlay.onclick = () => { amt._skip = true; closed(); }; }, 1500);
     await Promise.race([tween(amt, 0, amount, 7000), tapped]);
     clearInterval(rolls); amt.textContent = fmt(amount); amt.classList.add('done');
-    Sound.run(5, 8, 0.06, 0.45); Sound.bell(1047, 0.3); Sound.bell(1568, 0.3, 0.12); Sound.bell(2093, 0.3, 0.24); flash(); FX.coins(200, 2500);
-    await Promise.race([sleep(4000), tapped]);
+    Sound.run(5, 8, 0.06, 0.45); Sound.bell(1047, 0.3); Sound.bell(1568, 0.3, 0.12); Sound.bell(2093, 0.3, 0.24); flash(); FX.coins(200, 2500); FX.volley(14);
+    await Promise.race([sleep(4500), tapped]);
     clearInterval(show); overlay.classList.remove('max-on'); closeOverlay(); frame.classList.remove('lit', 'fire'); app.classList.remove('quake');
   }
 
