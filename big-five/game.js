@@ -30,22 +30,44 @@
   }
 
   /* ---------------- sound ---------------- */
+  // Everything except the animal calls is synthesised: balafon (African xylophone), djembe, shekere.
+  const PENTA = [0, 2, 4, 7, 9];                       // major pentatonic
+  const hz = (base, step) => base * Math.pow(2, (PENTA[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12);
   const Sound = {
-    ctx: null, master: null, buf: {},
+    ctx: null, master: null, dry: null, wet: null, animals: null, buf: {}, mood: 0, step: 0, nextAt: 0,
     init() {
       if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      this.ctx = new AC();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = state.sound ? 1 : 0;
-      this.master.connect(this.ctx.destination);
+      const x = this.ctx = new AC();
+      const comp = x.createDynamicsCompressor();       // glues the mix and stops loud moments clipping
+      comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.2;
+      this.master = x.createGain(); this.master.gain.value = state.sound ? 1 : 0;
+      comp.connect(this.master); this.master.connect(x.destination);
+      this.dry = x.createGain(); this.dry.connect(comp);
+      // warm hall reverb for the plush feel
+      const len = x.sampleRate * 2.2, ir = x.createBuffer(2, len, x.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      const verb = x.createConvolver(); verb.buffer = ir;
+      const tone = x.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4200;
+      this.wet = x.createGain(); this.wet.gain.value = 0.34;
+      this.wet.connect(verb); verb.connect(tone); tone.connect(comp);
+      this.animals = x.createGain(); this.animals.gain.value = 3.2;       // animal calls sit on top of the mix
+      this.animals.connect(comp); this.animals.connect(this.wet);
       ['lion', 'elephant', 'leopard', 'rhino', 'buffalo', 'stampede'].forEach(n => {
-        fetch('audio/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b))
+        fetch('audio/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => x.decodeAudioData(b))
           .then(d => { this.buf[n] = d; }).catch(() => {});
       });
+      this.nextAt = x.currentTime + 0.3;
+      setInterval(() => this.groove(), 90);
     },
     setOn(on) { if (this.master) this.master.gain.value = on ? 1 : 0; },
+    out(node, pan, send) {                             // route a voice: stereo position + reverb send
+      let n = node;
+      if (pan && this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p; }
+      n.connect(this.dry);
+      if (send !== 0) { const s = this.ctx.createGain(); s.gain.value = send == null ? 1 : send; n.connect(s); s.connect(this.wet); }
+    },
     play(name, vol, dur, retried) {
       if (!this.ctx) return;
       const b = this.buf[name];
@@ -55,49 +77,108 @@
       }
       const t = this.ctx.currentTime, src = this.ctx.createBufferSource(), g = this.ctx.createGain();
       src.buffer = b; g.gain.value = vol == null ? 1 : vol;
-      src.connect(g); g.connect(this.master); src.start();
+      src.connect(g); g.connect(this.animals); src.start();
       if (dur) { g.gain.setValueAtTime(g.gain.value, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur); src.stop(t + dur + 0.05); }
     },
     noise(len) {
-      const n = this.ctx.sampleRate * len, b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0);
+      const n = Math.ceil(this.ctx.sampleRate * len), b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       const s = this.ctx.createBufferSource(); s.buffer = b; return s;
     },
-    growl(vol) {             // stand-in if a sound file has not loaded yet
-      const t = this.ctx.currentTime, s = this.noise(0.8), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-      f.type = 'lowpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(110, t + 0.8);
-      g.gain.setValueAtTime((vol || 0.6) * 0.8, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
-      s.connect(f); f.connect(g); g.connect(this.master); s.start();
+    hit(t, len, type, freq, q, vol, pan, send) {       // a shaped burst of noise: slaps, shakers, mallet clicks
+      const s = this.noise(len), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      f.type = type; f.frequency.value = freq; f.Q.value = q;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      s.connect(f); f.connect(g); this.out(g, pan, send); s.start(t);
     },
-    drum(freq, vol) {
-      if (!this.ctx) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.frequency.setValueAtTime(freq * 2.2, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.09);
-      g.gain.setValueAtTime(vol || 0.8, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.35);
-      const s = this.noise(0.05), ng = this.ctx.createGain(); ng.gain.value = (vol || 0.8) * 0.25;
-      s.connect(ng); ng.connect(this.master); s.start(t);
+    growl(vol) {             // stand-in if a sound file has not loaded
+      this.hit(this.ctx.currentTime, 0.8, 'lowpass', 260, 2, (vol || 0.6) * 0.8, 0, 0.5);
     },
-    pluck(step, vol, delay) {      // kalimba note on a pentatonic scale
-      if (!this.ctx) return;
-      const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
-      const f = 392 * Math.pow(2, scale[Math.min(step, scale.length - 1)] / 12);
-      const t = this.ctx.currentTime + (delay || 0);
-      [[1, 1], [3.01, 0.25], [5.4, 0.08]].forEach(([m, a]) => {
+    // Balafon bar: warm fundamental, the 4th-harmonic ring of a wooden key, a soft mallet click and a gourd buzz.
+    bar(freq, t, vol, pan) {
+      const v = vol || 0.3;
+      [[1, 1, 0.9], [4, 0.28, 0.28], [9.2, 0.07, 0.1], [0.5, 0.35, 0.5]].forEach(([m, a, len]) => {
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = 'sine'; o.frequency.value = f * m;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((vol || 0.3) * a, t + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.7 / m + 0.15);
-        o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 1);
+        o.type = 'sine'; o.frequency.value = freq * m;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.001, t + len);
+        o.connect(g); this.out(g, pan); o.start(t); o.stop(t + len + 0.05);
       });
+      const b = this.ctx.createOscillator(), bf = this.ctx.createBiquadFilter(), bg = this.ctx.createGain();
+      b.type = 'sawtooth'; b.frequency.value = freq; bf.type = 'bandpass'; bf.frequency.value = freq * 3; bf.Q.value = 2;
+      bg.gain.setValueAtTime(v * 0.09, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      b.connect(bf); bf.connect(bg); this.out(bg, pan); b.start(t); b.stop(t + 0.25);
+      this.hit(t, 0.03, 'bandpass', 2400, 1, v * 0.35, pan, 0.4);
     },
-    run(from, n, gap, vol) { for (let i = 0; i < n; i++) this.pluck(from + i, vol, i * gap); },
-    rise(dur) {                // rising tone while a reel is teasing a bonus
+    // Djembe: deep bass, open tone, sharp slap.
+    djembe(kind, t, vol, pan) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      const [f0, f1, len] = kind === 'bass' ? [150, 62, 0.42] : kind === 'tone' ? [330, 240, 0.2] : [520, 430, 0.09];
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + 0.07);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(g); this.out(g, pan, kind === 'bass' ? 0.25 : 0.8); o.start(t); o.stop(t + len + 0.05);
+      if (kind === 'slap') this.hit(t, 0.07, 'bandpass', 2300, 1.2, vol * 0.9, pan, 0.8);
+      else this.hit(t, 0.04, 'lowpass', kind === 'bass' ? 500 : 1400, 0.7, vol * 0.4, pan, 0.3);
+    },
+    shaker(t, vol, pan) { this.hit(t, 0.07, 'highpass', 6500, 0.7, vol, pan, 0.5); },
+    // Background beat, scheduled a little ahead of time so it never drifts.
+    groove() {
+      const x = this.ctx; if (!x || x.state !== 'running') return;
+      const free = this.mood === 1, dt = 60 / (free ? 116 : 100) / 4, lvl = free ? 0.3 : 0.2;
+      if (this.nextAt < x.currentTime) this.nextAt = x.currentTime + 0.05;
+      while (this.nextAt < x.currentTime + 0.25) {
+        const s = this.step % 32, b = s % 16, t = this.nextAt + (b % 2 ? dt * 0.14 : 0);     // light swing
+        if (b === 0 || b === 7 || b === 10) this.djembe('bass', t, lvl * 1.5, 0);
+        if (b === 3 || b === 4 || b === 12 || (free && b === 13)) this.djembe('tone', t, lvl, -0.3);
+        if (b === 6 || b === 14 || (s === 31) || (free && b === 15)) this.djembe('slap', t, lvl * 0.7, 0.3);
+        this.shaker(t, lvl * (b % 4 === 2 ? 0.32 : b % 2 ? 0.1 : 0.18), 0.5);
+        const line = { 0: 0, 6: 2, 8: 3, 14: 2, 16: -1, 22: 2, 24: 4, 28: 3 }[s];            // quiet balafon ostinato
+        if (line != null) this.bar(hz(98, line), t, lvl * 0.55, -0.2);
+        if (free && s % 4 === 2) this.bar(hz(392, [4, 5, 7, 5, 4, 2, 3, 5][s >> 2]), t, lvl * 0.3, 0.4);
+        this.nextAt += dt; this.step++;
+      }
+    },
+    setMood(m) { this.mood = m; },
+    // Reels: a shekere swirl while they turn, then each one lands on a balafon chord with a soft drum under it.
+    whir(dur) {
       if (!this.ctx) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.14, t + dur * 0.8); g.gain.linearRampToValueAtTime(0, t + dur);
-      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur);
+      const t = this.ctx.currentTime, s = this.noise(dur), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2600, t + dur * 0.4); f.frequency.linearRampToValueAtTime(700, t + dur);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1, t + 0.15); g.gain.linearRampToValueAtTime(0, t + dur);
+      s.connect(f); f.connect(g); this.out(g, 0, 0.6); s.start(t);
+      for (let i = 0, at = 0.05; at < dur - 0.1; i++, at += 0.075 + i * 0.004) this.shaker(t + at, 0.05, Math.sin(i) * 0.6);
+    },
+    // Hooves: the da-da-DUM of a galloping herd, played on the drums under the stampede recording.
+    gallop(dur, vol) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      for (let i = 0, at = 0; at < dur - 0.2; i++, at += 0.27) {
+        const v = vol * Math.min(1, 0.4 + at / dur), pan = Math.sin(i * 1.7) * 0.5;
+        this.djembe('tone', t + at, v * 0.6, pan); this.djembe('tone', t + at + 0.08, v * 0.7, -pan); this.djembe('bass', t + at + 0.16, v, 0);
+      }
+    },
+    // Short djembe flourish that goes with the animal call on a win.
+    fill(big) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime, v = big ? 0.7 : 0.5;
+      [['slap', 0, 0.3], ['slap', 0.07, -0.3], ['tone', 0.14, 0.2], ['tone', 0.21, -0.2], ['bass', 0.3, 0]].forEach(([k, at, pan]) => this.djembe(k, t + at, v, pan));
+      if (big) [['tone', 0.42, 0.3], ['slap', 0.5, -0.3], ['bass', 0.6, 0]].forEach(([k, at, pan]) => this.djembe(k, t + at, v, pan));
+    },
+    land(c) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime, pan = (c - 2) * 0.35, step = [0, 2, 3, 4, 5][c];
+      this.djembe('bass', t, 0.5, pan);
+      this.bar(hz(196, step), t, 0.34, pan);
+      this.bar(hz(196, step + 2), t + 0.035, 0.24, pan);
+      this.bar(hz(392, step), t + 0.07, 0.16, pan);
+    },
+    drum(freq, vol) { if (this.ctx) this.djembe(freq < 80 ? 'bass' : freq < 130 ? 'tone' : 'slap', this.ctx.currentTime, (vol || 0.8) * 0.8, 0); },
+    pluck(step, vol, delay) { if (this.ctx) this.bar(hz(392, step), this.ctx.currentTime + (delay || 0), vol || 0.3, (step % 5 - 2) * 0.2); },
+    run(from, n, gap, vol) { for (let i = 0; i < n; i++) this.pluck(from + i, vol, i * gap); },
+    rise(dur) {                // rising roll while a reel is teasing a bonus
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      for (let i = 0, at = 0; at < dur; i++, at += Math.max(0.045, 0.13 - i * 0.006)) this.bar(hz(392, Math.floor(i / 2)), t + at, 0.12 + i * 0.008, 0);
     }
   };
 
@@ -110,6 +191,17 @@
         const a = Math.random() * 6.283, v = (0.3 + Math.random()) * (speed || 7);
         this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, g: 0.25, life: 1, dec: 0.015 + Math.random() * 0.02, r: 2 + Math.random() * 4, col: colors[i % colors.length] });
       }
+      this.kick();
+    },
+    stars(x, y, n) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, v = 1 + Math.random() * 4;
+        this.parts.push({ star: true, x: x + Math.cos(a) * 10, y: y + Math.sin(a) * 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: 0.03, life: 1, dec: 0.012 + Math.random() * 0.015, r: 4 + Math.random() * 7, tw: Math.random() * 6, col: SPARK[i % 4] });
+      }
+      this.kick();
+    },
+    mote() {            // slow drifting embers that keep the scene alive
+      this.parts.push({ star: true, soft: true, x: Math.random() * innerWidth, y: innerHeight * (0.35 + Math.random() * 0.65), vx: (Math.random() - 0.5) * 0.4, vy: -0.25 - Math.random() * 0.5, g: 0, life: 1, dec: 0.004 + Math.random() * 0.004, r: 2 + Math.random() * 4, tw: Math.random() * 6, col: Math.random() < 0.5 ? '#ffd98a' : '#fff3b0' });
       this.kick();
     },
     coins(n, spread) {
@@ -131,6 +223,13 @@
           x.fillStyle = '#a86a00'; x.beginPath(); x.ellipse(p.x, p.y + 1.5, w, p.r, 0, 0, 6.283); x.fill();
           x.fillStyle = '#f5c542'; x.beginPath(); x.ellipse(p.x, p.y, w, p.r, 0, 0, 6.283); x.fill();
           x.fillStyle = '#fff3b0'; x.beginPath(); x.ellipse(p.x - w * 0.25, p.y - p.r * 0.3, w * 0.35, p.r * 0.3, 0, 0, 6.283); x.fill();
+        } else if (p.star) {
+          p.tw += 0.18;
+          const k = (0.55 + 0.45 * Math.sin(p.tw)) * Math.min(1, p.life * 2) * (p.soft ? Math.min(1, (1 - p.life) * 6) * 0.7 : 1), r = p.r * (0.6 + 0.4 * Math.sin(p.tw));
+          x.globalAlpha = Math.max(0, k); x.fillStyle = p.col; x.shadowColor = p.col; x.shadowBlur = 12;
+          x.beginPath();
+          for (let j = 0; j < 8; j++) { const a = j * 0.7854, rr = j % 2 ? r * 0.28 : r; x.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); }
+          x.fill(); x.shadowBlur = 0; x.globalAlpha = 1;
         } else {
           x.globalAlpha = Math.max(0, p.life); x.fillStyle = p.col;
           x.beginPath(); x.arc(p.x, p.y, p.r * p.life + 0.5, 0, 6.283); x.fill(); x.globalAlpha = 1;
@@ -141,6 +240,7 @@
   };
   FX.resize(); addEventListener('resize', () => FX.resize());
   const SPARK = ['#fff3b0', '#f5c542', '#ff8a2a', '#ffffff'];
+  setInterval(() => { if (!document.hidden) FX.mote(); }, 420);
 
   /* ---------------- reels ---------------- */
   const reelsEl = $('reels'), frame = $('frame');
@@ -175,6 +275,7 @@
       jobs.push(spinReel(c, grid[c], stopAt, tease, here, seen));
       seen += here;
     }
+    Sound.whir(stopAt / 1000);
     await Promise.all(jobs);
     frame.classList.remove('tease');
   }
@@ -197,7 +298,7 @@
       reel.innerHTML = ''; reel.classList.remove('hot');
       cells[c] = fresh;
       fresh.forEach((el, i) => { setRow(el, i); reel.appendChild(el); });
-      Sound.drum(95 - c * 7, 0.7);
+      Sound.land(c);
       if (scatHere) {
         fresh.forEach(el => { if (el.dataset.sym === 'SCATTER') { el.classList.add('land'); FX.burst(...centerOf(el), 22, SPARK, 6); } });
         Sound.pluck(4 + (scatBefore + scatHere) * 2, 0.5); Sound.pluck(7 + (scatBefore + scatHere) * 2, 0.4, 0.08);
@@ -210,12 +311,16 @@
   // Light up one set of wins; in the bonus round, explode them and drop new symbols in.
   async function showStep(step, amount, free, index) {
     const winning = new Set(step.remove.map(([c, r]) => c + ',' + r));
-    for (let c = 0; c < E.COLS; c++) cells[c].forEach((el, r) => el.classList.add(winning.has(c + ',' + r) ? 'win' : 'dim'));
+    for (let c = 0; c < E.COLS; c++) cells[c].forEach((el, r) => { const w = winning.has(c + ',' + r); el.classList.add(w ? 'win' : 'dim'); if (w) FX.stars(...centerOf(el), 7); });
     if (free) setLadder(index);
     pop((free && step.mult > 1 ? '×' + step.mult + '  ' : '') + '+' + fmt(amount));
     Sound.run(Math.min(index * 2, 6), 3 + Math.min(step.wins.length, 3), 0.07, 0.3);
-    const star = step.wins.filter(w => SOUND_OF[w.sym] && w.count >= 4).sort((a, b) => b.pay - a.pay)[0];
-    if (star) Sound.play(SOUND_OF[star.sym], 0.6, star.sym === 'LION' ? 3 : 2);
+    // every win: the call of the top winning animal over a djembe flourish
+    const star = step.wins.filter(w => SOUND_OF[w.sym]).sort((a, b) => b.pay - a.pay)[0];
+    const big = amount >= (state.free ? state.free.bet : BETS[state.betIdx]) * 3;
+    Sound.fill(big);
+    if (star) Sound.play(SOUND_OF[star.sym], big ? 1 : 0.75, star.sym === 'LION' ? 3.2 : 2);
+    else Sound.play('buffalo', 0.45, 1.2);
     bumpWin(amount);
     await sleep(free ? 780 : 1050);
     if (!free) { clearMarks(); return; }
@@ -387,12 +492,12 @@
       '<button class="cta" id="goBonus">BEGIN</button></div>');
     await waitFor($('goBonus'), 4000);
     closeOverlay();
-    state.free = { left: E.FREE_SPINS, win: 0, bet };
+    state.free = { left: E.FREE_SPINS, win: 0, bet }; Sound.setMood(1);
     $('btnSpin').classList.add('free'); $('winLabel').textContent = 'BONUS WIN'; setWin(0); setLadder(-1);
   }
 
   async function endBonus() {
-    const f = state.free; state.free = null;
+    const f = state.free; state.free = null; Sound.setMood(0);
     await sleep(500);
     if (f.win / f.bet >= 60) Sound.play('lion', 1); else Sound.play('elephant', 0.7, 3);
     if (f.win > 0) FX.coins(120, 1500);
@@ -423,14 +528,16 @@
   }
 
   function spinSound(free) {
-    const heat = state.betIdx + Math.floor(sessionSpins / 20);     // bigger bets and longer sessions bring the herd
+    const heat = state.betIdx + Math.floor(sessionSpins / 12);     // bigger bets and longer sessions bring the herd closer
     const dust = $('dust');
-    if (free) { Sound.play('stampede', 0.35, 1.4); return; }
-    if (heat >= 3) {
-      Sound.play('stampede', Math.min(1, 0.45 + (heat - 3) * 0.12), 1.9);
+    const herd = free ? 1.1 : Math.min(1.6, 0.55 + heat * 0.22);
+    Sound.play('stampede', herd, 2.2);
+    Sound.gallop(1.7, Math.min(0.75, 0.25 + heat * 0.1));
+    if (!free && heat < 3) Sound.play('leopard', 0.8);
+    if (free || heat >= 2) {
       dust.classList.remove('on'); void dust.offsetWidth; dust.classList.add('on');
       setTimeout(() => dust.classList.remove('on'), 1500);
-    } else Sound.play('leopard', 0.55);
+    }
   }
 
   async function spin() {
