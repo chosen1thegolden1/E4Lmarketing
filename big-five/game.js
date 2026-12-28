@@ -6,8 +6,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const fmt = n => Math.round(n).toLocaleString('en-US');
 
-  const BETS = [10, 20, 50, 100, 250, 500, 1000];
-  const BET_LEVEL = [1, 1, 1, 2, 3, 5, 8];            // level needed to unlock each bet
+  const BETS = [20, 40, 60, 100, 160, 200, 300, 400, 600, 1000, 1500, 2000];
+  const BET_LEVEL = [1, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10];            // level needed to unlock each bet
   const RANKS = ['Tracker', 'Ranger', 'Warrior', 'Induna', 'Chief', 'Monarch of the Savanna'];
   const PRIZE_ANIMAL = {};       // smallest shield prize is the buffalo, the biggest the lion
   E.SHIELD_PRIZES.slice().sort((a, b) => a - b).forEach((p, i) => { PRIZE_ANIMAL[p] = ['BUFFALO', 'RHINO', 'LEOPARD', 'ELEPHANT', 'LION'][i]; });
@@ -59,15 +59,17 @@
         fetch('audio/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => x.decodeAudioData(b))
           .then(d => { this.buf[n] = d; }).catch(() => {});
       });
-      // recorded score: one loop for the plains, one for the bonus rounds; the synth groove only covers until they load
+      // recorded cinematic score for the welcome and rules screens; gameplay uses the drum-and-balafon groove
       this.music = x.createGain(); this.music.gain.value = 0.5; this.music.connect(comp);
-      this.tracks = {};
-      [['main', 'music-main'], ['bonus', 'music-bonus']].forEach(([key, file]) => {
+      this.tracks = {}; this.intro = true;
+      [['main', 'music-main']].forEach(([key, file]) => {
         fetch('audio/' + file + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => x.decodeAudioData(b)).then(d => {
           const src = x.createBufferSource(), g = x.createGain();
           src.buffer = d; src.loop = true; g.gain.value = 0;
-          src.connect(g); g.connect(this.music); src.start();
-          this.tracks[key] = g; this.mix();
+          src.connect(g); g.connect(this.music);
+          if (!this.intro) return;                 // the game already started: stay with the groove
+          src.start(); g.gain.setTargetAtTime(1, x.currentTime, 0.3);
+          this.tracks[key] = { g, src };
         }).catch(() => {});
       });
       this.nextAt = x.currentTime + 0.3;
@@ -136,7 +138,7 @@
     // Background beat, scheduled a little ahead of time so it never drifts.
     groove() {
       const x = this.ctx; if (!x || x.state !== 'running') return;
-      if (this.tracks && this.tracks.main) return;            // the recorded score has taken over
+      if (this.intro) { this.nextAt = x.currentTime + 0.2; return; }     // the cinematic score owns the welcome
       const free = this.mood === 1, dt = 60 / (free ? 116 : 100) / 4, lvl = free ? 0.3 : 0.2;
       if (this.nextAt < x.currentTime) this.nextAt = x.currentTime + 0.05;
       while (this.nextAt < x.currentTime + 0.25) {
@@ -151,12 +153,13 @@
         this.nextAt += dt; this.step++;
       }
     },
-    setMood(m) { this.mood = m; this.mix(); },
-    mix() {                    // crossfade between the two recorded tracks
-      if (!this.tracks) return;
-      const t = this.ctx.currentTime, bonus = this.mood === 1 && this.tracks.bonus;
-      if (this.tracks.main) this.tracks.main.gain.setTargetAtTime(bonus ? 0 : 1, t, 0.5);
-      if (this.tracks.bonus) this.tracks.bonus.gain.setTargetAtTime(bonus ? 1 : 0, t, 0.5);
+    setMood(m) { this.mood = m; },
+    // Leave the welcome: fade the cinematic score out and let the gameplay groove take over.
+    toGame(fade) {
+      if (!this.ctx || !this.intro) return;
+      const t = this.ctx.currentTime, m = this.tracks.main;
+      if (m) { m.g.gain.setTargetAtTime(0, t, fade / 4); try { m.src.stop(t + fade * 1.5); } catch (e) {} }
+      setTimeout(() => { this.intro = false; }, m ? fade * 600 : 0);
     },
     // Reels: a shekere swirl while they turn, then each one lands on a balafon chord with a soft drum under it.
     whir(dur) {
@@ -491,8 +494,11 @@
     $('rankName').textContent = RANKS[Math.min(RANKS.length - 1, Math.floor((state.level - 1) / 2))];
     $('xpBar').style.width = Math.min(100, state.xp / xpNeed(state.level) * 100) + '%';
   }
+  const stake = () => BETS[state.betIdx] * (state.bonusBet ? E.BONUS_BET_COST : 1);     // what a spin costs
   function drawBet() {
-    $('bet').textContent = fmt(BETS[state.betIdx]);
+    $('bet').textContent = fmt(stake());
+    $('btnBoost').classList.toggle('on', !!state.bonusBet); $('btnBoost').disabled = busy || !!state.free;
+    document.querySelector('.panel.bet').classList.toggle('boosted', !!state.bonusBet);
     $('betDown').disabled = state.betIdx === 0 || busy || !!state.free;
     $('betUp').disabled = state.betIdx === BETS.length - 1 || busy || !!state.free;
   }
@@ -515,14 +521,29 @@
 
   function addXp(n) {
     state.xp += n;
+    // a "+XP" chip floats up from the rank badge, which pulses as the bar fills
+    const box = $('rankBox'), r = box.getBoundingClientRect(), chip = document.createElement('span');
+    chip.className = 'xp-chip' + (n >= 30 ? ' big' : ''); chip.textContent = '+' + Math.round(n) + ' XP';
+    chip.style.left = (r.left + 44) + 'px'; chip.style.top = (r.top + 4) + 'px';
+    $('app').appendChild(chip); setTimeout(() => chip.remove(), 1300);
+    box.classList.remove('gain'); void box.offsetWidth; box.classList.add('gain');
+    if (n >= 30) FX.stars(r.left + 19, r.top + 19, 14);
     while (state.xp >= xpNeed(state.level)) {
       state.xp -= xpNeed(state.level); state.level++;
-      const gift = 400 * state.level; state.balance += gift;
+      const gift = 400 * state.level; state.balance += gift; drawBalance();
       const unlocked = BETS.filter((b, i) => BET_LEVEL[i] === state.level).map(fmt);
-      toast('LEVEL ' + state.level + '!  +' + fmt(gift) + ' coins' + (unlocked.length ? ' · ' + unlocked.join(' & ') + ' bet unlocked' : ''));
-      Sound.run(3, 6, 0.08, 0.35); FX.coins(30, 300);
+      levelBanner(state.level, gift, unlocked);
     }
     drawRank();
+  }
+  function levelBanner(level, gift, unlocked) {
+    const old = document.querySelector('.levelup'); if (old) old.remove();
+    const el = document.createElement('div'); el.className = 'levelup';
+    el.innerHTML = '<i></i><small>LEVEL UP</small><b>' + level + '</b><em>' + RANKS[Math.min(RANKS.length - 1, Math.floor((level - 1) / 2))] + '</em>' +
+      '<span>+' + fmt(gift) + ' coins' + (unlocked.length ? ' · ' + unlocked.join(' & ') + ' bet unlocked' : '') + '</span>';
+    $('app').appendChild(el); setTimeout(() => el.remove(), 3200);
+    Sound.run(3, 6, 0.08, 0.35); Sound.bell(1047, 0.25, 0.3); FX.coins(30, 300); flash();
+    const r = $('rankBox').getBoundingClientRect(); blast(r.left + 19, r.top + 19, 10); FX.stars(innerWidth * 0.2, innerHeight * 0.34, 22); FX.stars(innerWidth * 0.8, innerHeight * 0.34, 22);
   }
 
   /* ---------------- celebrations & bonus features ---------------- */
@@ -720,7 +741,7 @@
 
   /* ---------------- one spin ---------------- */
   function rollResult(free) {
-    let res = E.spin(Math.random, free, free && state.free.bush);
+    let res = E.spin(Math.random, free, free && state.free.bush, !free && state.bonusBet);
     if (!force || free) return res;
     const want = force; force = null;
     if (want === 'five') { state.meter = ['LION', 'ELEPHANT', 'LEOPARD', 'RHINO']; drawMeter(); for (let i = 0; i < 5000 && res.animals.indexOf('BUFFALO') < 0; i++) res = E.spin(Math.random, false); }
@@ -752,12 +773,13 @@
     const free = !!state.free;
     const bet = free ? state.free.bet : BETS[state.betIdx];
     if (!free) {
-      if (state.balance < bet) {
+      if (state.balance < stake()) {
         if (state.balance < BETS[0]) { await refill(); return; }
+        state.bonusBet = false;
         while (BETS[state.betIdx] > state.balance) state.betIdx--;
         drawBet(); toast('Bet lowered to ' + fmt(BETS[state.betIdx])); auto = false; $('btnAuto').classList.remove('on'); return;
       }
-      state.balance -= bet; drawBalance(); setWin(0);
+      state.balance -= stake(); drawBalance(); setWin(0);
     } else { state.free.left--; }
     busy = true; sessionSpins++; state.spins++;
     $('btnSpin').classList.add('busy'); drawBet(); clearMarks(); $('pop').innerHTML = '';
@@ -838,6 +860,12 @@
     state.betIdx = i; drawBet(); Sound.init(); Sound.drum(140, 0.6); toast('Max bet: ' + fmt(BETS[i])); save();
   });
   $('btnAuto').addEventListener('click', () => { auto = !auto; $('btnAuto').classList.toggle('on', auto); if (auto) spin(); });
+  $('btnBoost').addEventListener('click', () => {
+    if (busy || state.free) return;
+    state.bonusBet = !state.bonusBet; Sound.init(); drawBet(); save();
+    if (state.bonusBet) { Sound.run(2, 5, 0.05, 0.3); FX.stars(...centerOf($('btnBoost')), 16); toast('BONUS BET ON · more Bonus symbols'); }
+    else Sound.drum(120, 0.4);
+  });
   $('btnSound').addEventListener('click', () => { state.sound = !state.sound; Sound.init(); Sound.setOn(state.sound); $('btnSound').classList.toggle('off', !state.sound); save(); });
   function rulesCard(btnId) {
     const row = s => '<div>' + A.tile(s) + '<span><b>' + A.NAMES[s] + '</b><br>5 · ' + E.PAYS[s][5] + '<br>4 · ' + E.PAYS[s][4] + '<br>3 · ' + E.PAYS[s][3] + '</span></div>';
@@ -850,6 +878,7 @@
       '<li><b>The Great Migration.</b> 3 Bonus symbols award ' + E.FREE_SPINS + ' free spins. Wins explode, new symbols drop in, and each drop raises the multiplier: ' + E.LADDER_FREE.map(m => '×' + m).join(' → ') + '.</li>' +
       '<li><b>Bush Blast.</b> A buffalo win across ' + E.BUSH_HERD + ' or 5 reels starts the stampede: ' + E.BUSH_SPINS + ' free spins where buffalo run wild on the middle reels, wins explode and new symbols drop in, up to ×' + E.LADDER_BUSH[E.LADDER_BUSH.length - 1] + '.</li>' +
       '<li><b>Breath of the Ancestors.</b> An ankh win across all ' + E.ANKH_REELS + ' reels opens the spirit world for one Ankh Spin: a certain win, multiplied by a spirit multiplier of ×2 to ×' + E.ANKH_MULTS[E.ANKH_MULTS.length - 1][0] + '.</li>' +
+      '<li><b>Bonus Bet.</b> Switch it on to stake 25% more on each spin. Prizes stay based on your bet, but Bonus symbols land more often, so free spins come around about three times as often.</li>' +
       '<li><b>War Drum.</b> A spin that wins nothing can wake the drum for an instant prize of ×1 to ×25 your bet.</li>' +
       '<li><b>Collect the Big Five.</b> Win with each of the five animals to pick a shield worth up to ×' + Math.max(...E.SHIELD_PRIZES) + ' your bet.</li>' +
       '<li><b>Rise in rank.</b> Every spin earns experience, and win streaks of 3 and 5 earn extra. New levels pay coins and unlock bigger bets.</li>' +
@@ -890,8 +919,8 @@
     if (first || params.get('rules')) {
       openOverlay(rulesCard('rulesGo'));
       await waitFor($('rulesGo'));
-      Sound.fill(true);
-    }
+      Sound.toGame(2.5); Sound.fill(true);
+    } else Sound.toGame(9);      // returning players still get a taste of the score before it fades
     closeOverlay();
     if (state.lastDaily === today) return;
     const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);

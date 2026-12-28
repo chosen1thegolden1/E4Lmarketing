@@ -50,11 +50,15 @@
   }
   const SHIELD_PRIZES = [4, 6, 10, 15, 40];
 
+  // Bonus Bet: the player stakes 25% more and Bonus symbols land more often on the spin.
+  const BONUS_BET_COST = 1.25, BONUS_BET_SCATTER = 1.6;
+  let extraScatter = 0;
   function pickSymbol(rng, col) {
     const wildOk = col > 0 && col < COLS - 1;   // wilds only on the middle three reels
     let total = 0;
     for (const k in WEIGHTS) if (wildOk || k !== 'WILD') total += WEIGHTS[k];
-    let x = rng() * total;
+    let x = rng() * (total + extraScatter);
+    if (x >= total) return 'SCATTER';
     for (const k in WEIGHTS) {
       if (!wildOk && k === 'WILD') continue;
       x -= WEIGHTS[k];
@@ -101,7 +105,11 @@
   }
 
   // One full spin. In the bonus round (free = true) wins explode and new symbols drop in. `pay` values are coins at a bet of 10.
-  function spin(rng, free, stampede) {
+  function spin(rng, free, stampede, bonusBet) {
+    extraScatter = bonusBet && !free ? BONUS_BET_SCATTER : 0;
+    try { return spinInner(rng, free, stampede); } finally { extraScatter = 0; }
+  }
+  function spinInner(rng, free, stampede) {
     const ladder = stampede ? LADDER_BUSH : free ? LADDER_FREE : LADDER_BASE;
     let grid = randomGrid(rng);
     const start = grid.map(c => c.slice());
@@ -168,7 +176,7 @@
   const api = {
     COLS, ROWS, BIG5, LOWS, PAYING, WEIGHTS, PAYS, LADDER_BASE, LADDER_FREE,
     FREE_SPINS, FREE_RETRIGGER, SCATTERS_NEEDED, SHIELD_PRIZES,
-    DRUM_PRIZES, BUSH_HERD, BUSH_SPINS, LADDER_BUSH, ANKH_REELS, ANKH_MULTS, ankhMult, winningSpin, spin, evaluate, shuffledPrizes, drumPrize
+    DRUM_PRIZES, BONUS_BET_COST, BUSH_HERD, BUSH_SPINS, LADDER_BUSH, ANKH_REELS, ANKH_MULTS, ankhMult, winningSpin, spin, evaluate, shuffledPrizes, drumPrize
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BigFiveEngine = api;
