@@ -15,7 +15,7 @@
   },
   "game": {
     "title": "Blend Rush",
-    "tagline": "Catch the order. Dodge the junk. Win a real reward at the counter.",
+    "tagline": "Slice the order. Dodge the junk. Win a real reward at the counter.",
     "duration": 60,
     "lives": 3,
     "boostName": "PRO BOOST"
@@ -28,9 +28,9 @@
     { "name": "Tropic Thunder", "color": "#FF7A3D", "items": { "mango": 2, "strawberry": 2, "banana": 1 } }
   ],
   "rewards": [
-    { "min": 500, "tier": "Bronze", "title": "Free protein boost", "detail": "Added to any smoothie you buy" },
-    { "min": 1500, "tier": "Silver", "title": "R10 off a large smoothie", "detail": "Any flavour on the menu" },
-    { "min": 2800, "tier": "Gold", "title": "Second smoothie half price", "detail": "Buy one, bring a friend" }
+    { "min": 800, "tier": "Bronze", "title": "Free protein boost", "detail": "Added to any smoothie you buy" },
+    { "min": 2500, "tier": "Silver", "title": "R10 off a large smoothie", "detail": "Any flavour on the menu" },
+    { "min": 4500, "tier": "Gold", "title": "Second smoothie half price", "detail": "Buy one, bring a friend" }
   ],
   "voucher": {
     "prefix": "P10",
@@ -41,6 +41,6 @@
   },
   "lead": {
     "webhookUrl": "",
-    "marketingConsent": "Yes, send me Pro10 specials on WhatsApp. I can opt out any time."
+    "marketingConsent": "Yes, send me Pro10 specials by email or WhatsApp. I can opt out any time."
   }
 }

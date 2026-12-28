@@ -136,10 +136,10 @@ function resize() {
   W = r.width; H = r.height; U = clamp(W / 400, .8, 1.15);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (S) S.px = clamp(S.px, cupW() / 2, W - cupW() / 2);
 }
 window.addEventListener('resize', resize);
-const cupW = () => 96 * U, cupH = () => 84 * U, cupY = () => H - 34 - cupH();
+const cupW = () => 84 * U, cupH = () => 72 * U, cupY = () => H - 24 - cupH();
+const JUICE = { strawberry: '#E8334F', banana: '#FFD23F', blueberry: '#4656D8', mango: '#FF9F1C', spinach: '#17A673' };
 
 /* ------------------------------------------------------------- game state */
 let S = null, raf = 0, last = 0;
@@ -156,8 +156,9 @@ function newOrder(prevName) {
 function startGame() {
   S = {
     running: false, time: G.duration, score: 0, lives: G.lives, boost: 0, streak: 0, orders: 0,
-    px: W / 2, tx: W / 2, spawnIn: .5, elapsed: 0, shake: 0, wobble: 0,
-    items: [], parts: [], texts: [], order: newOrder(), fill: 0
+    spawnIn: .4, elapsed: 0, shake: 0, wobble: 0,
+    items: [], halves: [], parts: [], texts: [], trail: [], chain: { n: 0, t: 0, x: 0, y: 0 },
+    order: newOrder(), fill: 0
   };
   show(null); $('hud').hidden = false; renderHud(true);
   countdown(() => { S.running = true; last = performance.now(); });
@@ -173,45 +174,58 @@ function countdown(done) {
   })();
 }
 
+// Toss one item up from below the screen on an arc that peaks under the HUD.
+function launch(kind, p) {
+  const rad = 31 * U, g = H * lerp(.85, 1.45, p);
+  const x = rand(W * .12, W * .88), apex = rand(Math.max(175, H * .24), H * .5);
+  const vy = -Math.sqrt(2 * g * (H + rad - apex)), T = 2 * -vy / g;
+  const tx = clamp(x + rand(-W * .35, W * .35), rad + 10, W - rad - 10);
+  S.items.push({ kind, r: rad, x, y: H + rad, vx: (tx - x) / T, vy, g, rot: rand(0, 6.28), vr: rand(-3, 3) });
+}
+
 function spawn() {
-  const p = clamp(S.elapsed / G.duration, 0, 1), r = Math.random();
-  let kind;
-  if (r < lerp(.1, .2, p)) kind = pick(JUNK);
-  else if (r > .955 && S.boost <= 0 && !S.items.some(i => i.kind === 'scoop')) kind = 'scoop';
-  else {
-    const missing = S.order.need.filter(n => !n.got).map(n => n.kind);
-    kind = missing.length && Math.random() < .62 ? pick(missing) : pick(FRUITS);
+  const p = clamp(S.elapsed / G.duration, 0, 1);
+  const n = Math.random() < lerp(.15, .42, p) ? (Math.random() < .3 ? 3 : 2) : 1;
+  for (let i = 0; i < n; i++) {
+    const r = Math.random(); let kind;
+    if (r < lerp(.1, .2, p)) kind = pick(JUNK);
+    else if (r > .955 && S.boost <= 0 && !S.items.some(it => it.kind === 'scoop')) kind = 'scoop';
+    else {
+      const missing = S.order.need.filter(x => !x.got).map(x => x.kind);
+      kind = missing.length && Math.random() < .62 ? pick(missing) : pick(FRUITS);
+    }
+    launch(kind, p);
   }
-  const rad = 25 * U;
-  S.items.push({
-    kind, r: rad, x: rand(rad + 8, W - rad - 8), y: -rad,
-    vy: lerp(.3, .56, p) * H * rand(.9, 1.12), rot: rand(-.4, .4), vr: rand(-1.6, 1.6)
-  });
-  S.spawnIn = lerp(.78, .4, p) * rand(.8, 1.2);
+  S.spawnIn = lerp(.85, .5, p) * rand(.8, 1.2) * (n > 1 ? 1.3 : 1);
 }
 
 function burst(x, y, color, n) {
   for (let i = 0; i < n; i++) { const a = rand(0, 6.28), v = rand(60, 260); S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: rand(.4, .8), max: .8, color, r: rand(3, 7) }); }
 }
-function floatText(x, y, text, color, big) { S.texts.push({ x: clamp(x, 60, W - 60), y, text, color, life: 1, big }); }
+function floatText(x, y, text, color, big) { S.texts.push({ x: clamp(x, 70, W - 70), y, text, color, life: 1, big }); }
 
-function caught(it) {
-  const T = KINDS[it.kind].type, mult = S.boost > 0 ? 2 : 1, y = cupY() - 8;
+// ang = direction of the swipe; the two halves fly apart across it.
+function sliceItem(it, ang) {
+  const T = KINDS[it.kind].type, mult = S.boost > 0 ? 2 : 1;
+  const nx = Math.cos(ang + Math.PI / 2), ny = Math.sin(ang + Math.PI / 2);
+  [1, -1].forEach(s => S.halves.push({ kind: it.kind, r: it.r, x: it.x, y: it.y, vx: it.vx * .5 + nx * s * 120, vy: Math.min(it.vy, 0) * .35 + ny * s * 120 - 70, rot0: it.rot, spin: 0, vr: s * rand(2, 5), cut: ang, side: s }));
   if (T === 'junk') {
-    S.lives--; S.streak = 0; S.shake = .35; sfx.junk();
-    burst(it.x, y, '#5A2D82', 12); floatText(it.x, y, 'Junk!', '#B3122F');
+    S.lives--; S.streak = 0; S.shake = .35; S.chain.n = 0; sfx.junk();
+    burst(it.x, it.y, '#5A2D82', 14); floatText(it.x, it.y - 20, 'Junk!', '#B3122F');
     if (S.lives <= 0) endGame('lives');
   } else if (T === 'boost') {
-    S.boost = 7; sfx.boost(); burst(it.x, y, C.accent, 22); floatText(W / 2, H * .42, G.boostName + ' x2', C.accent, true);
+    S.boost = 7; sfx.boost(); burst(it.x, it.y, C.accent, 24); floatText(W / 2, H * .42, G.boostName + ' x2', C.accent, true);
   } else {
+    S.chain.n++; S.chain.t = .25; S.chain.x = it.x; S.chain.y = it.y;
+    burst(it.x, it.y, JUICE[it.kind] || S.order.color, 12);
     const slot = S.order.need.find(n => n.kind === it.kind && !n.got);
     if (slot) {
       slot.got = true; const pts = 20 * mult; S.score += pts; S.wobble = .25;
       const got = S.order.need.filter(n => n.got).length; sfx.catch(got);
-      burst(it.x, y, S.order.color, 8); floatText(it.x, y, '+' + pts, C.good);
+      floatText(it.x, it.y - 20, '+' + pts, C.good);
       if (got === S.order.need.length) completeOrder();
     } else {
-      const pts = 5 * mult; S.score += pts; sfx.other(); floatText(it.x, y, '+' + pts, C.ink);
+      const pts = 5 * mult; S.score += pts; sfx.other(); floatText(it.x, it.y - 20, '+' + pts, C.ink);
     }
   }
   renderHud();
@@ -221,7 +235,7 @@ function completeOrder() {
   S.streak++; S.orders++;
   const bonus = (100 + 25 * Math.min(S.streak - 1, 4)) * (S.boost > 0 ? 2 : 1);
   S.score += bonus; S.time = Math.min(G.duration, S.time + 2); sfx.blend();
-  burst(S.px, cupY(), S.order.color, 34);
+  burst(W / 2, cupY(), S.order.color, 34);
   floatText(W / 2, H * .42, S.order.name + '! +' + bonus, S.order.color, true);
   const t = $('h-ticket'); t.classList.remove('done'); void t.offsetWidth; t.classList.add('done');
   S.order = newOrder(S.order.name); renderHud(true);
@@ -231,16 +245,18 @@ function update(dt) {
   S.elapsed += dt; S.time -= dt;
   if (S.boost > 0) { S.boost -= dt; if (S.boost <= 0) renderHud(); }
   if (S.time <= 0) { S.time = 0; return endGame('time'); }
-  if (keys.l) S.tx -= 520 * U * dt; if (keys.r) S.tx += 520 * U * dt;
-  S.tx = clamp(S.tx, cupW() / 2, W - cupW() / 2);
-  S.px += (S.tx - S.px) * Math.min(1, dt * 28);
   S.spawnIn -= dt; if (S.spawnIn <= 0) spawn();
-  const top = cupY(), half = cupW() / 2;
   for (let i = S.items.length - 1; i >= 0; i--) {
-    const it = S.items[i], prev = it.y; it.y += it.vy * dt; it.rot += it.vr * dt;
-    // Caught when the item crosses the rim of the cup while over its mouth.
-    if (prev + it.r * .4 < top + 14 && it.y + it.r * .4 >= top && Math.abs(it.x - S.px) < half - 2 + it.r * .35) { S.items.splice(i, 1); caught(it); if (!S.running) return; }
-    else if (it.y - it.r > H) S.items.splice(i, 1);
+    const it = S.items[i]; it.vy += it.g * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vr * dt;
+    if (it.vy > 0 && it.y - it.r > H + 10) S.items.splice(i, 1);
+  }
+  // Three or more fruit in one quick swipe earns a combo bonus.
+  if (S.chain.n) {
+    S.chain.t -= dt;
+    if (S.chain.t <= 0) {
+      if (S.chain.n >= 3) { const b = S.chain.n * 10 * (S.boost > 0 ? 2 : 1); S.score += b; floatText(S.chain.x, S.chain.y - 50, 'Combo x' + S.chain.n + ' +' + b, C.primary, true); renderHud(); }
+      S.chain.n = 0;
+    }
   }
   const want = S.order.need.filter(n => n.got).length / S.order.need.length;
   S.fill += (want - S.fill) * Math.min(1, dt * 8);
@@ -250,20 +266,29 @@ function draw(dt) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (S.shake > 0) { S.shake -= dt; ctx.translate(rand(-5, 5) * S.shake * 3, rand(-4, 4) * S.shake * 3); }
-  // floor shadow
-  ctx.fillStyle = 'rgba(42,18,56,.1)'; ctx.beginPath(); ctx.ellipse(S.px, H - 30, cupW() * .5, 8, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(42,18,56,.1)'; ctx.beginPath(); ctx.ellipse(W / 2, H - 21, cupW() * .5, 7, 0, 0, 7); ctx.fill();
   S.items.forEach(it => {
     ctx.save(); ctx.translate(it.x, it.y);
     if (KINDS[it.kind].type === 'junk') { ctx.fillStyle = 'rgba(179,18,47,.14)'; ctx.beginPath(); ctx.arc(0, 0, it.r * 1.25, 0, 7); ctx.fill(); }
     ctx.rotate(it.rot); const s = it.r / .36; ctx.drawImage(sprites[it.kind], -s / 2, -s / 2, s, s); ctx.restore();
   });
-  drawCup(dt);
+  drawCup(dt); // drawn over whole fruit so it appears to leap out from behind the cup
+  for (let i = S.halves.length - 1; i >= 0; i--) {
+    const h = S.halves[i]; h.vy += H * 1.5 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.spin += h.vr * dt;
+    if (h.y - h.r * 2 > H) { S.halves.splice(i, 1); continue; }
+    const s = h.r / .36, R = s;
+    ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.cut + h.spin);
+    ctx.beginPath(); ctx.rect(-R, h.side > 0 ? 0 : -R, R * 2, R); ctx.clip();
+    ctx.rotate(h.rot0 - h.cut); ctx.drawImage(sprites[h.kind], -s / 2, -s / 2, s, s); ctx.restore();
+  }
   for (let i = S.parts.length - 1; i >= 0; i--) {
     const p = S.parts[i]; p.life -= dt; if (p.life <= 0) { S.parts.splice(i, 1); continue; }
     p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
   }
-  ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  ctx.globalAlpha = 1;
+  drawTrail();
+  ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   for (let i = S.texts.length - 1; i >= 0; i--) {
     const t = S.texts[i]; t.life -= dt * (t.big ? .8 : 1.5); if (t.life <= 0) { S.texts.splice(i, 1); continue; }
     t.y -= 46 * dt; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
@@ -273,8 +298,25 @@ function draw(dt) {
   ctx.globalAlpha = 1; ctx.restore();
 }
 
+// The swipe trail: a short ribbon that tapers and fades behind the finger.
+const TRAIL_LIFE = 200;
+function drawTrail() {
+  const now = performance.now();
+  while (S.trail.length && now - S.trail[0].t > TRAIL_LIFE) S.trail.shift();
+  ctx.lineCap = 'round';
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 1; i < S.trail.length; i++) {
+      const a = S.trail[i - 1], b = S.trail[i]; if (b.brk) continue;
+      const k = 1 - (now - b.t) / TRAIL_LIFE; if (k <= 0) continue;
+      ctx.globalAlpha = pass ? k : k * .3; ctx.strokeStyle = C.primary; ctx.lineWidth = (pass ? 6 : 16) * k * U;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawCup(dt) {
-  const w = cupW(), h = cupH(), x = S.px, y = cupY(), bw = w * .7;
+  const w = cupW(), h = cupH(), x = W / 2, y = cupY(), bw = w * .7;
   if (S.wobble > 0) S.wobble -= dt;
   ctx.save(); ctx.translate(x, y + h); ctx.scale(1 + Math.max(0, S.wobble) * .3, 1 - Math.max(0, S.wobble) * .3); ctx.translate(0, -h);
   const body = () => { ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(bw / 2, h - 10); ctx.quadraticCurveTo(bw / 2, h, bw / 2 - 10, h); ctx.lineTo(-bw / 2 + 10, h); ctx.quadraticCurveTo(-bw / 2, h, -bw / 2, h - 10); ctx.closePath(); };
@@ -291,7 +333,7 @@ function drawCup(dt) {
   ctx.fillStyle = C.ink; rr(ctx, -w / 2 - 5, -7, w + 10, 11, 5.5); ctx.fill();
   ctx.fillStyle = '#fff'; rr(ctx, -bw * .42, h * .42, bw * .84, h * .3, 8); ctx.fill();
   ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '700 ' + 15 * U + 'px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.fillText(CFG.brand.cupText, 0, h * .58);
+  ctx.font = '700 ' + 14 * U + 'px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.fillText(CFG.brand.cupText, 0, h * .58);
   ctx.textBaseline = 'alphabetic'; ctx.restore();
 }
 
@@ -300,7 +342,7 @@ function frame(now) {
   if (S.running) update(dt);
   draw(dt);
   if (S.running) { $('h-time').style.transform = 'scaleX(' + S.time / G.duration + ')'; $('h-time').classList.toggle('low', S.time < 10); }
-  if (S.running || S.parts.length || S.texts.length || !$('count').hidden) raf = requestAnimationFrame(frame);
+  if (S.running || S.parts.length || S.texts.length || S.halves.length || !$('count').hidden) raf = requestAnimationFrame(frame);
 }
 
 function renderHud(rebuild) {
@@ -326,12 +368,25 @@ function endGame(why) {
 }
 
 /* ------------------------------------------------------------------ input */
-const keys = { l: false, r: false };
-function pointer(e) { if (!S) return; const r = cv.getBoundingClientRect(); S.tx = e.clientX - r.left; }
-cv.addEventListener('pointerdown', e => { pointer(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
-cv.addEventListener('pointermove', pointer);
-window.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = true; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = true; });
-window.addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = false; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = false; });
+let down = false, lastPt = null;
+const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+// Slice everything the segment a->b passes through.
+function stroke(a, b, fresh) {
+  if (!S || !S.running) return;
+  const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy; if (len2 < 4) return;
+  const now = performance.now();
+  if (fresh || !S.trail.length) S.trail.push({ x: a.x, y: a.y, t: now, brk: true });
+  S.trail.push({ x: b.x, y: b.y, t: now });
+  const ang = Math.atan2(dy, dx);
+  for (let i = S.items.length - 1; i >= 0; i--) {
+    const it = S.items[i], k = clamp(((it.x - a.x) * dx + (it.y - a.y) * dy) / len2, 0, 1);
+    if (Math.hypot(it.x - (a.x + dx * k), it.y - (a.y + dy * k)) < it.r * .95) { S.items.splice(i, 1); sliceItem(it, ang); if (!S.running) return; }
+  }
+}
+let freshStroke = false;
+cv.addEventListener('pointerdown', e => { down = true; freshStroke = true; lastPt = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+cv.addEventListener('pointermove', e => { if (!down) return; const p = pos(e); stroke(lastPt, p, freshStroke); freshStroke = false; lastPt = p; });
+['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { down = false; }));
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
 /* --------------------------------------------------------------- rewards */
@@ -356,7 +411,7 @@ function sendLead(event, v) {
   const r = REWARDS[v.tier];
   try {
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({
-      event, first_name: v.name, phone: v.phone, marketing_consent: v.consent,
+      event, first_name: v.name, email: v.email, phone: v.phone || '', instagram: v.instagram || '', marketing_consent: v.consent,
       score: v.score, tier: r.tier, reward: r.title, voucher_code: v.code,
       voucher_expires: new Date(v.expires).toISOString(), client: CFG.slug, game: G.title, source: 'e4l-games'
     }) }).catch(e => console.error('webhook', e));
@@ -373,12 +428,12 @@ function buildStart() {
   if (words.length > 1) { const em = document.createElement('em'); em.textContent = words.slice(1).join(' '); h.appendChild(em); }
   $('st-tag').textContent = G.tagline;
   const how = $('st-howto'); how.innerHTML = '';
-  [['strawberry', 'Catch what\u2019s on the order'], ['donut', 'Dodge the junk'], ['scoop', 'Grab the bolt for double points']].forEach(x => {
+  [['strawberry', 'Slice what\u2019s on the order'], ['donut', 'Don\u2019t slice the junk'], ['scoop', 'Slice the bolt for double points']].forEach(x => {
     const d = document.createElement('div'), im = new Image(); im.src = icons[x[0]]; im.alt = ''; d.appendChild(im); d.appendChild(document.createTextNode(x[1])); how.appendChild(d);
   });
   ladder($('st-ladder'), -1);
   $('st-play').textContent = 'Play \u2013 ' + G.duration + ' seconds';
-  const best = store.get('best', 0); $('st-best').textContent = best ? 'Your best: ' + fmt(best) : 'Drag the cup left and right. That\u2019s it.';
+  const best = store.get('best', 0); $('st-best').textContent = best ? 'Your best: ' + fmt(best) : 'Swipe across the fruit to slice it. That\u2019s it.';
   $('st-voucher').hidden = !currentVoucher();
 }
 
@@ -449,18 +504,24 @@ $('cl-back').onclick = () => show('s-result');
 $('rs-claim').onclick = function () {
   const act = this.dataset.act, tv = todaysVoucher();
   if (act === 'view') return showVoucher();
-  if (act === 'upgrade') { sendLead('reward_upgraded', issue({ name: tv.name, phone: tv.phone, consent: tv.consent })); return showVoucher(); }
+  if (act === 'upgrade') { sendLead('reward_upgraded', issue({ name: tv.name, email: tv.email, phone: tv.phone, instagram: tv.instagram, consent: tv.consent })); return showVoucher(); }
   $('cl-title').textContent = REWARDS[pending.tier].title; $('cl-consenttext').textContent = CFG.lead.marketingConsent;
   $('cl-err').textContent = ''; show('s-claim'); $('cl-name').focus();
 };
 $('cl-form').onsubmit = e => {
   e.preventDefault();
-  const name = $('cl-name').value.trim(); let phone = $('cl-phone').value.replace(/[^\d+]/g, '');
+  const err = m => { $('cl-err').textContent = m; };
+  const name = $('cl-name').value.trim(), email = $('cl-email').value.trim().toLowerCase();
+  let phone = $('cl-phone').value.replace(/[^\d+]/g, '');
   const digits = phone.replace(/\D/g, '');
-  if (name.length < 2) { $('cl-err').textContent = 'Add your first name so we know whose voucher it is.'; return; }
-  if (digits.length < 9 || digits.length > 15) { $('cl-err').textContent = 'That number looks too short. Try it like 082 123 4567.'; return; }
+  // Accept "@handle", "handle" or a pasted profile link.
+  const instagram = $('cl-ig').value.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '');
+  if (name.length < 2) return err('Add your first name so we know whose voucher it is.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('Add a valid email address to claim your voucher.');
+  if (digits && (digits.length < 9 || digits.length > 15)) return err('That number looks too short. Try it like 082 123 4567, or leave it blank.');
+  if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) return err('That Instagram handle doesn\u2019t look right. Try it like @yourname, or leave it blank.');
   if (/^0\d{9}$/.test(phone)) phone = '+27' + phone.slice(1);
-  sendLead('reward_claimed', issue({ name, phone, consent: $('cl-consent').checked })); showVoucher();
+  sendLead('reward_claimed', issue({ name, email, phone: digits ? phone : '', instagram, consent: $('cl-consent').checked })); showVoucher();
 };
 $('vc-staff').onclick = () => { $('vc-pin').hidden = false; $('vc-staff').hidden = true; $('vc-pininput').value = ''; $('vc-pininput').focus(); };
 $('vc-pin').onsubmit = e => {
@@ -475,5 +536,5 @@ $('h-mute').onclick = () => { muted = !muted; store.set('muted', muted); paintMu
 resize(); paintMute(); buildStart(); show('s-start');
 // Rebuild the start screen each time it is shown so "best" and the voucher link stay fresh.
 new MutationObserver(() => { if (!$('s-start').hidden) buildStart(); }).observe($('s-start'), { attributes: true, attributeFilter: ['hidden'] });
-if (DEBUG) window.__game = { state: () => S, cupY, cupW, end: () => { S.time = .01; } };
+if (DEBUG) window.__game = { state: () => S, stroke, end: () => { S.time = .01; } };
 })();

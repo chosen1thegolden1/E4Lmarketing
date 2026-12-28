@@ -1,9 +1,11 @@
 # E4L Games
 
 Branded mini-games that local businesses give their customers: play for a minute,
-win a reward, claim it with a name and WhatsApp number, redeem it in store.
+win a reward, claim it with a name and email, redeem it in store.
 
-First client: **Pro10** (smoothies, Central Square, Sandton) playing **Blend Rush**.
+First client: **Pro10** (smoothies, Central Square, Sandton) playing **Blend Rush**:
+fruit is tossed up the screen, the player swipes to slice what is on the order
+ticket and leaves the junk food alone.
 
 ## How it fits together
 
@@ -46,12 +48,15 @@ When `lead.webhookUrl` is set, the page POSTs JSON on three events:
 `reward_claimed`, `reward_upgraded`, `reward_redeemed`.
 
 ```json
-{ "event": "reward_claimed", "first_name": "Thandi", "phone": "+27821234567",
-  "marketing_consent": false, "score": 1735, "tier": "Silver",
+{ "event": "reward_claimed", "first_name": "Thandi", "email": "thandi@example.com",
+  "phone": "+27821234567", "instagram": "thandi.m", "marketing_consent": false, "score": 1735, "tier": "Silver",
   "reward": "R10 off a large smoothie", "voucher_code": "P10-S-M4FKA",
   "voucher_expires": "2027-01-04T12:37:20.239Z",
   "client": "pro10", "game": "Blend Rush", "source": "e4l-games" }
 ```
+
+Name and email are required; WhatsApp number and Instagram handle are optional and
+arrive as empty strings when skipped.
 
 Marketing consent is a separate, unticked checkbox. Only message people where
 `marketing_consent` is `true`.
