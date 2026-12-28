@@ -19,6 +19,12 @@
     balance: 5000, betIdx: 0, xp: 0, level: 1, meter: [], sound: true,
     lastDaily: '', streak: 0, spins: 0, biggest: 0
   }, load());
+  if (state.volMusic == null) state.volMusic = 0.8;
+  if (state.volSfx == null) state.volSfx = 1;
+  // Low Data Mode: lighter motion and no large downloads. On by default when the device asks to save data.
+  if (state.lite == null) state.lite = !!(navigator.connection && navigator.connection.saveData);
+  document.documentElement.classList.toggle('lite', state.lite);
+  const lite = n => state.lite ? Math.ceil(n * 0.3) : n;       // thin out particle effects
   state.free = null;          // { left, win, bet } while the bonus round runs
   let busy = false, auto = false, sessionSpins = 0, streak = 0, shownBalance = state.balance;
   const params = new URLSearchParams(location.search);
@@ -46,6 +52,7 @@
       this.master = x.createGain(); this.master.gain.value = state.sound ? 1 : 0;
       comp.connect(this.master); this.master.connect(x.destination);
       this.dry = x.createGain(); this.dry.connect(comp);
+      this.mDry = x.createGain(); this.mDry.connect(comp);         // the background groove has its own volume
       // warm hall reverb for the plush feel
       const len = x.sampleRate * 2.2, ir = x.createBuffer(2, len, x.sampleRate);
       for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
@@ -53,6 +60,7 @@
       const tone = x.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4200;
       this.wet = x.createGain(); this.wet.gain.value = 0.34;
       this.wet.connect(verb); verb.connect(tone); tone.connect(comp);
+      this.mWet = x.createGain(); this.mWet.connect(verb);
       this.animals = x.createGain(); this.animals.gain.value = 3.2;       // animal calls sit on top of the mix
       this.animals.connect(comp); this.animals.connect(this.wet);
       ['lion', 'elephant', 'leopard', 'rhino', 'buffalo', 'stampede'].forEach(n => {
@@ -61,8 +69,9 @@
       });
       // recorded cinematic score for the welcome and rules screens; gameplay uses the drum-and-balafon groove
       this.music = x.createGain(); this.music.gain.value = 0.5; this.music.connect(comp);
-      this.tracks = {}; this.intro = true;
-      [['main', 'music-main']].forEach(([key, file]) => {
+      this.tracks = {}; this.intro = !state.lite;      // Low Data Mode skips the 1.2 MB score
+      this.setVol();
+      (state.lite ? [] : [['main', 'music-main']]).forEach(([key, file]) => {
         fetch('audio/' + file + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => x.decodeAudioData(b)).then(d => {
           const src = x.createBufferSource(), g = x.createGain();
           src.buffer = d; src.loop = true; g.gain.value = 0;
@@ -73,14 +82,20 @@
         }).catch(() => {});
       });
       this.nextAt = x.currentTime + 0.3;
-      setInterval(() => this.groove(), 90);
+      setInterval(() => { this.toMusic = true; try { this.groove(); } finally { this.toMusic = false; } }, 90);
     },
     setOn(on) { if (this.master) this.master.gain.value = on ? 1 : 0; },
+    setVol() {                    // apply the music and effects volume sliders
+      if (!this.ctx) return;
+      const m = state.volMusic, f = state.volSfx;
+      this.dry.gain.value = f; this.wet.gain.value = 0.34 * f; this.animals.gain.value = 3.2 * f;
+      this.mDry.gain.value = m; this.mWet.gain.value = 0.34 * m; this.music.gain.value = 0.5 * m;
+    },
     out(node, pan, send) {                             // route a voice: stereo position + reverb send
       let n = node;
       if (pan && this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p; }
-      n.connect(this.dry);
-      if (send !== 0) { const s = this.ctx.createGain(); s.gain.value = send == null ? 1 : send; n.connect(s); s.connect(this.wet); }
+      n.connect(this.toMusic ? this.mDry : this.dry);
+      if (send !== 0) { const s = this.ctx.createGain(); s.gain.value = send == null ? 1 : send; n.connect(s); s.connect(this.toMusic ? this.mWet : this.wet); }
     },
     play(name, vol, dur, retried) {
       if (!this.ctx) return;
@@ -244,6 +259,7 @@
     c: $('fx'), parts: [], running: false,
     resize() { const d = Math.min(2, devicePixelRatio || 1); this.c.width = innerWidth * d; this.c.height = innerHeight * d; this.d = d; },
     burst(x, y, n, colors, speed) {
+      n = lite(n);
       for (let i = 0; i < n; i++) {
         const a = Math.random() * 6.283, v = (0.3 + Math.random()) * (speed || 7);
         this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, g: 0.25, life: 1, dec: 0.015 + Math.random() * 0.02, r: 2 + Math.random() * 4, col: colors[i % colors.length] });
@@ -251,6 +267,7 @@
       this.kick();
     },
     stars(x, y, n) {
+      n = lite(n);
       for (let i = 0; i < n; i++) {
         const a = Math.random() * 6.283, v = 1 + Math.random() * 4;
         this.parts.push({ star: true, x: x + Math.cos(a) * 10, y: y + Math.sin(a) * 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: 0.03, life: 1, dec: 0.012 + Math.random() * 0.015, r: 4 + Math.random() * 7, tw: Math.random() * 6, col: SPARK[i % 4] });
@@ -273,6 +290,7 @@
       }, frames * 16.7);
     },
     volley(n) {
+      n = lite(n);
       const sets = [['#ffd15a', '#fff3b0', '#ff9a2a'], ['#ff3a4a', '#ffd15a', '#fff'], ['#2fe08a', '#b8ff6a', '#fff3b0'], ['#5fe6d2', '#fff', '#b07aff']];
       for (let i = 0; i < n; i++) setTimeout(() => this.firework(innerWidth * (0.1 + Math.random() * 0.8), innerHeight * (0.1 + Math.random() * 0.4), sets[Math.floor(Math.random() * sets.length)]), i * 170);
     },
@@ -281,6 +299,7 @@
       this.kick();
     },
     coins(n, spread) {
+      n = lite(n);
       for (let i = 0; i < n; i++) {
         this.parts.push({ coin: true, x: Math.random() * innerWidth, y: -20 - Math.random() * (spread || 600), vx: (Math.random() - 0.5) * 3, vy: 4 + Math.random() * 6, g: 0.12, life: 1, dec: 0, r: 9 + Math.random() * 8, spin: Math.random() * 6, col: '#f5c542' });
       }
@@ -320,7 +339,7 @@
   };
   FX.resize(); addEventListener('resize', () => FX.resize());
   const SPARK = ['#fff3b0', '#f5c542', '#ff8a2a', '#ffffff'];
-  setInterval(() => { if (!document.hidden) FX.mote(); }, 420);
+  setInterval(() => { if (!document.hidden && !state.lite) FX.mote(); }, 420);
 
   // A shockwave ring and a screen flash: the "blast" used on explosions, drum hits and big wins.
   function blast(x, y, size) {
@@ -937,7 +956,27 @@
     if (state.bonusBet) { Sound.run(2, 5, 0.05, 0.3); FX.stars(...centerOf($('btnBoost')), 16); toast('BONUS BET ON · more Bonus symbols'); }
     else Sound.drum(120, 0.4);
   });
-  $('btnSound').addEventListener('click', () => { state.sound = !state.sound; Sound.init(); Sound.setOn(state.sound); $('btnSound').classList.toggle('off', !state.sound); save(); });
+  // Settings: music and effects volume, mute, Low Data Mode
+  $('btnSound').addEventListener('click', () => {
+    if (busy || !overlay.hidden) return;
+    Sound.init();
+    const pct = v => Math.round(v * 100);
+    openOverlay('<div class="card settings"><h2>Settings</h2>' +
+      '<label class="set-row"><span>Music</span><input type="range" id="setMusic" min="0" max="100" value="' + pct(state.volMusic) + '"><output id="outMusic">' + pct(state.volMusic) + '</output></label>' +
+      '<label class="set-row"><span>Effects</span><input type="range" id="setSfx" min="0" max="100" value="' + pct(state.volSfx) + '"><output id="outSfx">' + pct(state.volSfx) + '</output></label>' +
+      '<label class="set-row tog"><span>Sound</span><input type="checkbox" id="setSound"' + (state.sound ? ' checked' : '') + '><i></i></label>' +
+      '<label class="set-row tog"><span>Low Data Mode<small>Lighter motion and effects for slower phones, and skips the big music and night-sky downloads.</small></span><input type="checkbox" id="setLite"' + (state.lite ? ' checked' : '') + '><i></i></label>' +
+      '<button class="cta" id="setGo">DONE</button></div>');
+    $('setMusic').addEventListener('input', e => { state.volMusic = e.target.value / 100; $('outMusic').textContent = e.target.value; Sound.setVol(); });
+    $('setSfx').addEventListener('input', e => { state.volSfx = e.target.value / 100; $('outSfx').textContent = e.target.value; Sound.setVol(); });
+    $('setSfx').addEventListener('change', () => { Sound.pluck(5, 0.5); Sound.coin(0); });
+    $('setSound').addEventListener('change', e => { state.sound = e.target.checked; Sound.setOn(state.sound); $('btnSound').classList.toggle('off', !state.sound); });
+    $('setLite').addEventListener('change', e => {
+      state.lite = e.target.checked; document.documentElement.classList.toggle('lite', state.lite);
+      if (state.lite) Sound.toGame(1);
+    });
+    $('setGo').addEventListener('click', () => { save(); closeOverlay(); });
+  });
   function rulesCard(btnId) {
     const row = s => '<div>' + A.tile(s) + '<span><b>' + A.NAMES[s] + '</b><br>5 · ' + E.PAYS[s][5] + '<br>4 · ' + E.PAYS[s][4] + '<br>3 · ' + E.PAYS[s][3] + '</span></div>';
     return '<div class="card rules-card"><h2>How To Play</h2>' +
