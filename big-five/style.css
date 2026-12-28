@@ -267,3 +267,33 @@ footer { position: relative; z-index: 2; display: grid; grid-template-columns: 1
 .intro .cta { opacity: 0; animation: fadeup .6s 2.8s forwards, bump 1.2s 3.4s infinite; }
 @keyframes fadeup { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .rules-card { max-height: 88dvh; }
+
+/* ---------- Bush Blast ---------- */
+#app.quake { animation: shake .45s infinite; }
+.bush .ladder { display: flex; } .bush .status { margin-top: 30px; }
+.bush .glow { background: radial-gradient(ellipse 80% 50% at 50% 80%, rgba(255, 150, 60, .5), transparent 70%); }
+.bush .frame { box-shadow: 0 0 0 3px #3a2408, 0 0 0 6px var(--gold), 0 0 0 8px #3a2408, 0 18px 50px rgba(0, 0, 0, .7), 0 0 80px rgba(255, 140, 40, .7); }
+.bush #dust { opacity: .7; }
+.bush .cell[data-sym="BUFFALO"] svg { filter: drop-shadow(0 0 8px #ff9a2a) drop-shadow(0 0 2px #fff3b0); }
+.bush .reel:nth-child(n+2):nth-child(-n+4) .cell[data-sym="BUFFALO"]::before { content: 'WILD'; position: absolute; left: 12%; right: 12%; bottom: 8%; z-index: 1; text-align: center; font-family: Cinzel, serif; font-weight: 900; font-size: clamp(7px, 1.5vw, 13px); letter-spacing: .1em;
+  color: #ffe27a; background: rgba(20, 7, 12, .88); border-radius: 6px; box-shadow: 0 0 0 1.5px var(--gold); padding: 1px 0; }
+.spin.busy:not(.free) { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .7)) drop-shadow(0 0 14px rgba(255, 200, 90, .8)); }
+
+/* ---------- Breath of the Ancestors (spirit world) ---------- */
+.bg, .scene { transition: opacity 1.8s, filter 1.6s; }
+.spirit .bg, .spirit .scene { filter: hue-rotate(170deg) saturate(1.35) brightness(.72); }
+.spirit .glow { background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(90, 255, 230, .4), transparent 70%); animation-duration: 3s; }
+.spirit .vignette { background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(20, 4, 50, .85) 100%); }
+.spirit .frame { box-shadow: 0 0 0 3px #062a35, 0 0 0 6px #9af5e6, 0 0 0 8px #062a35, 0 18px 50px rgba(0, 0, 0, .7), 0 0 90px 6px rgba(80, 240, 220, .75); }
+.spirit .ladder { display: flex; } .spirit .status { margin-top: 30px; color: #c8fff5; }
+.spirit .ladder span.on { background: linear-gradient(180deg, #eafffb, #5fe6d2 50%, #1a8f86); box-shadow: 0 0 22px #5fe6d2; font-size: 18px; }
+.spirit .cell[data-sym="ANKH"] svg { filter: drop-shadow(0 0 10px #5fe6d2) drop-shadow(0 0 3px #fff); }
+#app.spirit::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+  background: radial-gradient(ellipse 45% 22% at 20% 70%, rgba(160, 255, 240, .5), transparent 70%), radial-gradient(ellipse 50% 20% at 75% 60%, rgba(190, 160, 255, .5), transparent 70%), radial-gradient(ellipse 60% 18% at 45% 85%, rgba(160, 255, 240, .4), transparent 70%);
+  background-size: 200% 100%; animation: mist 9s ease-in-out infinite alternate; }
+@keyframes mist { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.spirit-card { background: linear-gradient(180deg, #0f3a4a, #0a0f2a); box-shadow: 0 0 0 2px #062a35, 0 0 0 5px #9af5e6, 0 0 0 7px #062a35, 0 30px 80px #000, 0 0 60px rgba(80, 240, 220, .5); }
+.spirit-card .big { color: #9af5e6; text-shadow: 0 0 24px rgba(95, 230, 210, .8); }
+.oracle { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 900; font-size: clamp(60px, 20vw, 190px);
+  color: #eafffb; -webkit-text-stroke: 3px #062a35; paint-order: stroke fill; text-shadow: 0 0 30px #5fe6d2, 0 0 80px #5fe6d2; background: radial-gradient(circle, rgba(6, 20, 40, .75), transparent 70%); }
+.oracle.set { animation: slam .5s cubic-bezier(.34, 1.6, .64, 1), throb .7s .5s ease-in-out infinite; color: #fff3b0; text-shadow: 0 0 30px #ffd15a, 0 0 90px #5fe6d2; }
