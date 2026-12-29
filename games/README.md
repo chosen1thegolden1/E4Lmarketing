@@ -35,11 +35,11 @@ anywhere (GitHub Pages, a GHL funnel custom-code page, the client's own site).
 
 | Key | What it does |
 | --- | --- |
-| `brand` | Name, location line, text on the cup, colour palette |
+| `brand` | Name, location line, colours, fonts, vector logo and shop scene (logo, fonts and scene are optional) |
 | `game` | Title, tagline, round length in seconds, lives |
-| `recipes` | Orders the player fills. Ingredients: `strawberry`, `banana`, `blueberry`, `mango`, `spinach` |
+| `recipes` | Orders the player fills. Ingredients: `strawberry`, `banana`, `blueberry`, `mango`, `spinach`, `chocolate`, `coconut`, `cinnamon`, `apple`, `tea`, `ginger`, `peanut`, `honey`, `pineapple`, `lime` |
 | `rewards` | Score needed, tier name, reward title and detail. Any number of tiers |
-| `voucher` | Code prefix, days valid, staff PIN, terms line |
+| `voucher` | Code prefix, days valid, staff PIN, terms line, optional button link |
 | `lead.webhookUrl` | Where claims are POSTed (a GHL inbound webhook). Empty means nothing is sent |
 
 ## Lead capture
@@ -49,17 +49,25 @@ When `lead.webhookUrl` is set, the page POSTs JSON on three events:
 
 ```json
 { "event": "reward_claimed", "first_name": "Thandi", "email": "thandi@example.com",
-  "phone": "+27821234567", "instagram": "thandi.m", "marketing_consent": false, "score": 1735, "tier": "Silver",
-  "reward": "R10 off a large smoothie", "voucher_code": "P10-S-M4FKA",
+  "phone": "+27821234567", "instagram": "thandi.m", "marketing_consent": false, "score": 2740, "tier": "Silver",
+  "reward": "R20 off a smoothie", "voucher_code": "P10-S-M4FKA",
   "voucher_expires": "2027-01-04T12:37:20.239Z",
   "client": "pro10", "game": "Blend Rush", "source": "e4l-games" }
 ```
+
+With `lead.trackPlays` on, every finished round also sends an anonymous
+`game_finished` event (score and tier only), so a monthly report can show plays,
+claims, redemptions and new contacts.
 
 Name and email are required; WhatsApp number and Instagram handle are optional and
 arrive as empty strings when skipped.
 
 Marketing consent is a separate, unticked checkbox. Only message people where
 `marketing_consent` is `true`.
+
+## Selling it
+
+`sales/pro10-one-pager.pdf` is the printable leave-behind (source: the `.html` next to it).
 
 ## Limits to know before selling it
 

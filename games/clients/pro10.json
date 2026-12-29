@@ -1,46 +1,66 @@
 {
   "slug": "pro10",
   "brand": {
-    "name": "Pro10",
+    "name": "PRO10",
     "location": "Central Square, Sandton",
     "cupText": "PRO10",
+    "fonts": {
+      "href": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap",
+      "body": "'Montserrat','Avenir Next','Segoe UI',system-ui,sans-serif",
+      "display": "'Playfair Display','Bodoni 72','Didot',Georgia,serif"
+    },
+    "logo": {
+      "width": 640, "height": 100, "skew": 22,
+      "parts": [
+        { "color": "#FFFFFF", "d": "M0 0H98Q120 0 120 20V50Q120 70 98 70H26V100H0ZM26 24V46H94V24Z" },
+        { "color": "#FFFFFF", "d": "M135 0H233Q255 0 255 20V48Q255 58 246 62Q255 66 255 76V100H229V80Q229 70 219 70H161V100H135ZM161 24V46H229V24Z" },
+        { "color": "#FFFFFF", "d": "M292 0H368Q390 0 390 22V78Q390 100 368 100H292Q270 100 270 78V22Q270 0 292 0ZM296 25V75H364V25Z" },
+        { "color": "#EE0A78", "d": "M402 0H446V100H420V24H402Z" },
+        { "color": "#EE0A78", "d": "M482 0H558Q580 0 580 22V78Q580 100 558 100H482Q460 100 460 78V22Q460 0 482 0ZM486 25V75H554V25Z" }
+      ]
+    },
     "colors": {
-      "primary": "#E8336D",
-      "accent": "#FFB627",
-      "good": "#17A673",
-      "ink": "#2A1238",
-      "bgTop": "#FFF4E6",
-      "bgBottom": "#FFD6E4"
-    }
+      "primary": "#EE0A78",
+      "accent": "#F8C478",
+      "good": "#F8C478",
+      "ink": "#0B090A",
+      "text": "#FFFFFF",
+      "surface": "#1A1517",
+      "bgTop": "#0B090A",
+      "bgBottom": "#1C120D"
+    },
+    "scene": { "wall": "#120F10", "tile": "#2B2324", "counter": "#070607", "slat": "#A98A5B", "slatDark": "#4B3A24", "light": "#FFC46B" }
   },
   "game": {
     "title": "Blend Rush",
-    "tagline": "Slice the order. Dodge the junk. Win a real reward at the counter.",
+    "tagline": "Slice the order. Dodge the junk. Win a real reward at the pod.",
     "duration": 60,
     "lives": 3,
-    "boostName": "PRO BOOST"
+    "boostName": "BOOSTER"
   },
   "recipes": [
-    { "name": "Berry Blast", "color": "#E8336D", "items": { "strawberry": 3, "blueberry": 2 } },
-    { "name": "Mango Sunrise", "color": "#FFA41B", "items": { "mango": 3, "banana": 2 } },
-    { "name": "Green Machine", "color": "#17A673", "items": { "spinach": 3, "banana": 1, "mango": 1 } },
-    { "name": "Power Purple", "color": "#6A4BD6", "items": { "blueberry": 3, "banana": 2 } },
-    { "name": "Tropic Thunder", "color": "#FF7A3D", "items": { "mango": 2, "strawberry": 2, "banana": 1 } }
+    { "name": "Bruges Obsidian", "origin": "Belgium", "color": "#7A4632", "items": { "chocolate": 3, "banana": 1, "coconut": 1 } },
+    { "name": "Forbidden Cinnamon", "origin": "Türkiye", "color": "#C98A54", "items": { "cinnamon": 2, "apple": 2, "banana": 1 } },
+    { "name": "Karak 974", "origin": "Qatar", "color": "#B5703A", "items": { "tea": 2, "cinnamon": 2, "ginger": 1 } },
+    { "name": "Paçoca Ouro", "origin": "Brazil", "color": "#E3B06A", "items": { "peanut": 3, "honey": 2 } },
+    { "name": "Siam Sunset", "origin": "Thailand", "color": "#FF9A3C", "items": { "mango": 2, "pineapple": 1, "coconut": 1, "lime": 1 } }
   ],
   "rewards": [
-    { "min": 800, "tier": "Bronze", "title": "Free protein boost", "detail": "Added to any smoothie you buy" },
-    { "min": 2500, "tier": "Silver", "title": "R10 off a large smoothie", "detail": "Any flavour on the menu" },
-    { "min": 4500, "tier": "Gold", "title": "Second smoothie half price", "detail": "Buy one, bring a friend" }
+    { "min": 800, "tier": "Bronze", "title": "Free booster", "detail": "Added to any smoothie you buy" },
+    { "min": 2500, "tier": "Silver", "title": "R20 off a smoothie", "detail": "Any flavour on the menu" },
+    { "min": 4500, "tier": "Gold", "title": "Half-price second smoothie", "detail": "Buy one, bring a friend" }
   ],
   "voucher": {
     "prefix": "P10",
     "validDays": 7,
     "claimsPerDay": 1,
+    "link": { "label": "Order ahead on the PRO10 app", "url": "https://pro10.co.za/app" },
     "staffPin": "1010",
-    "terms": "One reward per person per day. Redeem in store at Pro10, Central Square, Sandton. Not exchangeable for cash."
+    "terms": "One reward per person per day. Redeem at the PRO10 pod, Central Square, Sandton. Not exchangeable for cash."
   },
   "lead": {
     "webhookUrl": "",
-    "marketingConsent": "Yes, send me Pro10 specials by email or WhatsApp. I can opt out any time."
+    "trackPlays": true,
+    "marketingConsent": "Yes, send me PRO10 specials by email or WhatsApp. I can opt out any time."
   }
 }

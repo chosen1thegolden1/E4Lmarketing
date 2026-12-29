@@ -30,6 +30,7 @@ for (const slug of clients) {
   const html = read('engine/' + engine + '.html')
     .replace('__TITLE__', () => esc(cfg.game.title + ' | ' + cfg.brand.name))
     .replace('__DESCRIPTION__', () => esc(cfg.game.tagline))
+    .replace('__FONTS__', () => esc((cfg.brand.fonts && cfg.brand.fonts.href) || 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap'))
     .replace('__INK__', () => esc(cfg.brand.colors.ink))
     .replace('/*__CSS__*/', () => read('engine/' + engine + '.css'))
     .replace('__CONFIG__', () => json)

@@ -8,7 +8,7 @@
 <meta name="description" content="__DESCRIPTION__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="__FONTS__" rel="stylesheet">
 <style>
 /*__CSS__*/
 </style>
@@ -25,8 +25,7 @@
     </div>
     <div class="timebar"><i id="h-time"></i></div>
     <div class="ticket" id="h-ticket">
-      <span class="t-lbl">Order</span>
-      <b id="h-recipe"></b>
+      <span class="t-name"><span class="t-lbl" id="h-origin"></span><b id="h-recipe"></b></span>
       <span class="t-items" id="h-items"></span>
     </div>
     <div class="boost" id="h-boost" hidden></div>
@@ -35,9 +34,11 @@
   <div id="count" hidden></div>
 
   <section class="screen" id="s-start">
+    <canvas class="logo" id="st-logo" role="img" hidden></canvas>
     <p class="eyebrow" id="st-eyebrow"></p>
     <h1 id="st-title"></h1>
     <p class="lede" id="st-tag"></p>
+    <canvas class="cups" id="st-cups" aria-hidden="true"></canvas>
     <div class="howto" id="st-howto"></div>
     <ol class="ladder" id="st-ladder"></ol>
     <button class="btn primary" id="st-play"></button>
@@ -89,6 +90,7 @@
       <div class="stamp" id="vc-stamp" hidden>Redeemed</div>
     </div>
     <p class="fine" id="vc-terms"></p>
+    <a class="btn alt" id="vc-link" target="_blank" rel="noopener" hidden></a>
     <button class="btn primary" id="vc-again">Play again</button>
     <button class="btn ghost" id="vc-staff">Staff: mark as redeemed</button>
     <form id="vc-pin" hidden>

@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#2A1238">
-<title>Blend Rush | Pro10</title>
-<meta name="description" content="Slice the order. Dodge the junk. Win a real reward at the counter.">
+<meta name="theme-color" content="#0B090A">
+<title>Blend Rush | PRO10</title>
+<meta name="description" content="Slice the order. Dodge the junk. Win a real reward at the pod.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@700;800&amp;display=swap" rel="stylesheet">
 <style>
-:root{
-  --primary:#E8336D; --accent:#FFB627; --good:#17A673; --ink:#2A1238;
-  --bg-top:#FFF4E6; --bg-bottom:#FFD6E4;
-  --font:'Fredoka',ui-rounded,'SF Pro Rounded','Nunito','Segoe UI',system-ui,sans-serif;
+:root{ /* overwritten at runtime from the client config */
+  --primary:#E8336D; --accent:#FFB627; --good:#17A673; --ink:#2A1238; --text:#2A1238; --surface:#fff;
+  --bg-top:#FFF4E6; --bg-bottom:#FFD6E4; --font:system-ui,sans-serif; --display:var(--font);
+  --edge:color-mix(in srgb,var(--text) 16%,transparent);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{
-  font-family:var(--font);color:var(--ink);background:var(--ink);
+  font-family:var(--font);color:var(--text);background:var(--ink);
   display:flex;justify-content:center;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
 }
@@ -39,39 +39,40 @@ body{
 #hud{position:absolute;inset:0 0 auto 0;padding:calc(12px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
 .hud-row{display:flex;align-items:center;gap:8px}
 .pill{
-  background:#fff;border-radius:999px;padding:6px 14px;display:flex;align-items:baseline;gap:8px;
-  box-shadow:0 3px 0 rgba(42,18,56,.12);font-weight:600;
+  background:var(--surface);border-radius:999px;padding:6px 14px;display:flex;align-items:baseline;gap:8px;
+  box-shadow:0 0 0 1px var(--edge);font-weight:600;
 }
 .pill .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
 .pill b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:2ch}
 .pill.lives{margin-left:auto;gap:4px;padding:8px 12px}
 .pill.lives i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--primary);transition:.25s}
-.pill.lives i.off{background:#e6dbe4;transform:rotate(-45deg) scale(.7)}
+.pill.lives i.off{background:var(--edge);transform:rotate(-45deg) scale(.7)}
 .icon-btn{
-  pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:var(--ink);
-  box-shadow:0 3px 0 rgba(42,18,56,.12);font:600 19px var(--font);cursor:pointer;
+  pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--surface);color:var(--text);
+  box-shadow:0 0 0 1px var(--edge);font:600 19px var(--font);cursor:pointer;
 }
-.icon-btn.muted{color:rgba(42,18,56,.3);text-decoration:line-through}
-.timebar{height:8px;border-radius:8px;background:rgba(42,18,56,.12);margin-top:10px;overflow:hidden}
+.icon-btn.muted{color:color-mix(in srgb,var(--text) 30%,transparent);text-decoration:line-through}
+.timebar{height:8px;border-radius:8px;background:var(--edge);margin-top:10px;overflow:hidden}
 .timebar i{display:block;height:100%;width:100%;border-radius:8px;background:var(--good);transform-origin:left}
 .timebar i.low{background:var(--primary)}
 .ticket{
-  margin-top:10px;background:#fff;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:8px;
-  box-shadow:0 3px 0 rgba(42,18,56,.12);border-left:6px solid var(--primary);
+  margin-top:10px;background:var(--surface);border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:8px;
+  box-shadow:0 0 0 1px var(--edge);border-left:6px solid var(--primary);
 }
 .ticket.done{animation:pop .45s}
-.t-lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;font-weight:600}
-.ticket b{font-size:16px;font-weight:600;white-space:nowrap}
+.t-lbl{font-size:11px;font-weight:600;color:var(--accent)}
+.t-name{display:grid;line-height:1.15}
+.ticket b{font:700 17px var(--display);white-space:nowrap}
 .t-items{margin-left:auto;display:flex;gap:2px;align-items:center}
 .t-items img{width:26px;height:26px;transition:.2s}
-.t-items img.got{opacity:.22;filter:grayscale(1);transform:scale(.8)}
+.t-items img.got{opacity:.35;filter:grayscale(1);transform:scale(.8)}
 .boost{
   margin:10px auto 0;width:max-content;background:var(--ink);color:var(--accent);
   font-weight:700;letter-spacing:.08em;font-size:13px;padding:5px 14px;border-radius:999px;animation:pulse .6s infinite alternate;
 }
 #count{
   position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:700;color:var(--primary);
-  text-shadow:0 6px 0 #fff;pointer-events:none;
+  text-shadow:0 4px 30px var(--ink);pointer-events:none;
 }
 #count.tick{animation:pop .5s}
 
@@ -79,38 +80,39 @@ body{
 .screen{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
   padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
-  text-align:center;gap:12px;overflow-y:auto;-webkit-user-select:text;user-select:text;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--bg-top) 92%,transparent),color-mix(in srgb,var(--bg-bottom) 94%,transparent));
+  justify-content:safe center;text-align:center;gap:12px;overflow-y:auto;-webkit-user-select:text;user-select:text;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg-top) 78%,transparent),color-mix(in srgb,var(--bg-bottom) 70%,transparent));
   animation:rise .35s ease-out;
 }
-/* auto margins centre the content but still let a tall screen scroll from the top */
-.screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}
 [hidden]{display:none!important}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--primary)}
-h1{font-size:clamp(52px,16vw,72px);line-height:.92;font-weight:700;letter-spacing:-.02em}
-h1 em{font-style:normal;color:var(--primary);display:block}
-h2{font-size:28px;line-height:1.1;font-weight:700}
-.lede{font-size:17px;line-height:1.4;max-width:30ch;opacity:.8}
+.eyebrow{font-size:14px;font-weight:600;color:var(--accent)}
+h1{font:800 clamp(44px,13.5vw,60px)/.95 var(--display);text-transform:uppercase}
+h1 em{font-style:normal;color:var(--accent);display:block}
+.logo{width:168px;height:auto;flex-shrink:0}
+.cups{width:min(330px,100%);height:auto;flex-shrink:0;margin:2px 0 -2px}
+h2{font:700 28px/1.15 var(--display)}
+h1,h2,.ticket b{font-variant-numeric:lining-nums}
+.lede{font-size:16px;line-height:1.4;max-width:30ch;opacity:.8}
 .fine{font-size:12px;line-height:1.45;opacity:.6;max-width:36ch}
 
 .howto{display:flex;gap:8px;width:100%;max-width:360px}
 .howto div{
-  flex:1;background:#fff;border-radius:16px;padding:10px 6px 9px;font-size:12.5px;font-weight:500;line-height:1.25;
-  box-shadow:0 3px 0 rgba(42,18,56,.1);
+  flex:1;background:var(--surface);border-radius:16px;padding:10px 6px 9px;font-size:12.5px;font-weight:500;line-height:1.25;
+  box-shadow:0 0 0 1px var(--edge);
 }
 .howto img{width:34px;height:34px;display:block;margin:0 auto 4px}
 .ladder{list-style:none;width:100%;max-width:360px;display:grid;gap:6px}
 .ladder li{
-  display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.7);border-radius:14px;padding:8px 12px;text-align:left;
+  display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:14px;padding:8px 12px;text-align:left;
   font-size:14.5px;font-weight:500;
 }
-.ladder li.hit{background:#fff;box-shadow:0 0 0 2px var(--good)}
+.ladder li.hit{background:var(--surface);box-shadow:0 0 0 2px var(--good)}
 .ladder .pts{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:13px;opacity:.65;white-space:nowrap}
 .chip{
   font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px;
-  background:var(--ink);color:#fff;white-space:nowrap;
+  background:var(--accent);color:#1A1012;white-space:nowrap;
 }
-.chip.t0{background:#B86B3C}.chip.t1{background:#7D8A99}.chip.t2{background:#D99A00}
+.chip.t0{background:#D08A5A}.chip.t1{background:#C9CED6}.chip.t2{background:#F8C478}
 
 .btn{
   width:100%;max-width:360px;border:0;border-radius:18px;padding:16px 20px;font:700 19px var(--font);cursor:pointer;
@@ -118,15 +120,16 @@ h2{font-size:28px;line-height:1.1;font-weight:700}
 }
 .btn.primary{background:var(--primary);color:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--primary) 62%,#000)}
 .btn.primary:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--primary) 62%,#000)}
-.btn.ghost{background:transparent;color:var(--ink);font-size:16px;font-weight:600;padding:10px;text-decoration:underline;text-underline-offset:4px}
-.btn:focus-visible,.icon-btn:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--text);font-size:16px;font-weight:600;padding:10px;text-decoration:underline;text-underline-offset:4px}
+.btn.alt{display:block;text-decoration:none;color:var(--text);font-size:16px;font-weight:600;padding:13px 20px;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.btn:focus-visible,.icon-btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 .bigscore{font-size:clamp(76px,24vw,104px);font-weight:700;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .won{font-size:20px;font-weight:600;line-height:1.25;max-width:22ch}
 .won .chip{display:inline-block;margin-bottom:8px}
 .won small{display:block;font-size:15px;font-weight:400;opacity:.75;margin-top:2px}
 .next{width:100%;max-width:360px}
-.track{height:10px;border-radius:10px;background:rgba(42,18,56,.12);overflow:hidden}
+.track{height:10px;border-radius:10px;background:var(--edge);overflow:hidden}
 .track i{display:block;height:100%;width:0;border-radius:10px;background:var(--accent);transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .next p{font-size:14px;margin-top:7px;opacity:.8}
 
@@ -135,30 +138,30 @@ label{font-size:13px;font-weight:600;display:grid;gap:5px}
 .opt{font-weight:400;opacity:.55}
 label:has(.opt){grid-template-columns:auto 1fr;column-gap:6px}label:has(.opt) input{grid-column:1/-1}
 input:not([type=checkbox]){
-  font:500 18px var(--font);color:var(--ink);padding:13px 14px;border-radius:14px;border:2px solid rgba(42,18,56,.15);background:#fff;width:100%;
+  font:500 18px var(--font);color:var(--text);padding:13px 14px;border-radius:14px;border:2px solid var(--edge);background:var(--surface);width:100%;
 }
 input:not([type=checkbox]):focus{border-color:var(--primary);outline:0}
 label.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;line-height:1.35}
 label.check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--primary);margin-top:1px}
-.err{color:#B3122F;font-size:14px;font-weight:600;min-height:0}
+.err{color:#FF6A5C;font-size:14px;font-weight:600;min-height:0}
 .err:empty{display:none}
 
 .voucher{
-  position:relative;width:100%;max-width:360px;background:#fff;border-radius:22px;padding:18px 20px 16px;
-  box-shadow:0 10px 30px rgba(42,18,56,.18);overflow:hidden;
+  position:relative;width:100%;max-width:360px;background:var(--surface);border-radius:22px;padding:18px 20px 16px;
+  box-shadow:0 0 0 1px var(--accent),0 14px 40px rgba(0,0,0,.4);overflow:hidden;
 }
 .v-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .live{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .live i{width:9px;height:9px;border-radius:50%;background:var(--good);animation:pulse .7s infinite alternate}
-.voucher h2{font-size:26px}
+.voucher h2{font-size:25px}
 .voucher p{font-size:15px;opacity:.75;margin-top:4px}
-.v-cut{margin:14px -20px;border-top:2px dashed rgba(42,18,56,.2);position:relative}
+.v-cut{margin:14px -20px;border-top:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);position:relative}
 .v-cut:before,.v-cut:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg-bottom)}
 .v-cut:before{left:-10px}.v-cut:after{right:-10px}
 .code{font:700 34px ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--primary)}
 .v-meta{font-size:13px!important}
 .stamp{
-  position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.82);
+  position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 86%,transparent);
   font-size:38px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--good);
 }
 .voucher.used .live i{animation:none;background:#bbb}
@@ -166,9 +169,9 @@ label.check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--primar
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes pulse{from{opacity:.55}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media (max-height:640px){
+@media (max-height:700px){
   .screen{gap:8px}
-  h1{font-size:46px}.howto img{width:26px;height:26px}
+  h1{font-size:40px}.cups{width:230px}.howto img{width:26px;height:26px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
@@ -186,8 +189,7 @@ label.check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--primar
     </div>
     <div class="timebar"><i id="h-time"></i></div>
     <div class="ticket" id="h-ticket">
-      <span class="t-lbl">Order</span>
-      <b id="h-recipe"></b>
+      <span class="t-name"><span class="t-lbl" id="h-origin"></span><b id="h-recipe"></b></span>
       <span class="t-items" id="h-items"></span>
     </div>
     <div class="boost" id="h-boost" hidden></div>
@@ -196,9 +198,11 @@ label.check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--primar
   <div id="count" hidden></div>
 
   <section class="screen" id="s-start">
+    <canvas class="logo" id="st-logo" role="img" hidden></canvas>
     <p class="eyebrow" id="st-eyebrow"></p>
     <h1 id="st-title"></h1>
     <p class="lede" id="st-tag"></p>
+    <canvas class="cups" id="st-cups" aria-hidden="true"></canvas>
     <div class="howto" id="st-howto"></div>
     <ol class="ladder" id="st-ladder"></ol>
     <button class="btn primary" id="st-play"></button>
@@ -250,6 +254,7 @@ label.check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--primar
       <div class="stamp" id="vc-stamp" hidden>Redeemed</div>
     </div>
     <p class="fine" id="vc-terms"></p>
+    <a class="btn alt" id="vc-link" target="_blank" rel="noopener" hidden></a>
     <button class="btn primary" id="vc-again">Play again</button>
     <button class="btn ghost" id="vc-staff">Staff: mark as redeemed</button>
     <form id="vc-pin" hidden>
@@ -259,7 +264,7 @@ label.check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--primar
     </form>
   </section>
 </main>
-<script>window.GAME_CONFIG = {"slug":"pro10","brand":{"name":"Pro10","location":"Central Square, Sandton","cupText":"PRO10","colors":{"primary":"#E8336D","accent":"#FFB627","good":"#17A673","ink":"#2A1238","bgTop":"#FFF4E6","bgBottom":"#FFD6E4"}},"game":{"title":"Blend Rush","tagline":"Slice the order. Dodge the junk. Win a real reward at the counter.","duration":60,"lives":3,"boostName":"PRO BOOST"},"recipes":[{"name":"Berry Blast","color":"#E8336D","items":{"strawberry":3,"blueberry":2}},{"name":"Mango Sunrise","color":"#FFA41B","items":{"mango":3,"banana":2}},{"name":"Green Machine","color":"#17A673","items":{"spinach":3,"banana":1,"mango":1}},{"name":"Power Purple","color":"#6A4BD6","items":{"blueberry":3,"banana":2}},{"name":"Tropic Thunder","color":"#FF7A3D","items":{"mango":2,"strawberry":2,"banana":1}}],"rewards":[{"min":800,"tier":"Bronze","title":"Free protein boost","detail":"Added to any smoothie you buy"},{"min":2500,"tier":"Silver","title":"R10 off a large smoothie","detail":"Any flavour on the menu"},{"min":4500,"tier":"Gold","title":"Second smoothie half price","detail":"Buy one, bring a friend"}],"voucher":{"prefix":"P10","validDays":7,"claimsPerDay":1,"staffPin":"1010","terms":"One reward per person per day. Redeem in store at Pro10, Central Square, Sandton. Not exchangeable for cash."},"lead":{"webhookUrl":"","marketingConsent":"Yes, send me Pro10 specials by email or WhatsApp. I can opt out any time."}};</script>
+<script>window.GAME_CONFIG = {"slug":"pro10","brand":{"name":"PRO10","location":"Central Square, Sandton","cupText":"PRO10","fonts":{"href":"https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap","body":"'Montserrat','Avenir Next','Segoe UI',system-ui,sans-serif","display":"'Playfair Display','Bodoni 72','Didot',Georgia,serif"},"logo":{"width":640,"height":100,"skew":22,"parts":[{"color":"#FFFFFF","d":"M0 0H98Q120 0 120 20V50Q120 70 98 70H26V100H0ZM26 24V46H94V24Z"},{"color":"#FFFFFF","d":"M135 0H233Q255 0 255 20V48Q255 58 246 62Q255 66 255 76V100H229V80Q229 70 219 70H161V100H135ZM161 24V46H229V24Z"},{"color":"#FFFFFF","d":"M292 0H368Q390 0 390 22V78Q390 100 368 100H292Q270 100 270 78V22Q270 0 292 0ZM296 25V75H364V25Z"},{"color":"#EE0A78","d":"M402 0H446V100H420V24H402Z"},{"color":"#EE0A78","d":"M482 0H558Q580 0 580 22V78Q580 100 558 100H482Q460 100 460 78V22Q460 0 482 0ZM486 25V75H554V25Z"}]},"colors":{"primary":"#EE0A78","accent":"#F8C478","good":"#F8C478","ink":"#0B090A","text":"#FFFFFF","surface":"#1A1517","bgTop":"#0B090A","bgBottom":"#1C120D"},"scene":{"wall":"#120F10","tile":"#2B2324","counter":"#070607","slat":"#A98A5B","slatDark":"#4B3A24","light":"#FFC46B"}},"game":{"title":"Blend Rush","tagline":"Slice the order. Dodge the junk. Win a real reward at the pod.","duration":60,"lives":3,"boostName":"BOOSTER"},"recipes":[{"name":"Bruges Obsidian","origin":"Belgium","color":"#7A4632","items":{"chocolate":3,"banana":1,"coconut":1}},{"name":"Forbidden Cinnamon","origin":"Türkiye","color":"#C98A54","items":{"cinnamon":2,"apple":2,"banana":1}},{"name":"Karak 974","origin":"Qatar","color":"#B5703A","items":{"tea":2,"cinnamon":2,"ginger":1}},{"name":"Paçoca Ouro","origin":"Brazil","color":"#E3B06A","items":{"peanut":3,"honey":2}},{"name":"Siam Sunset","origin":"Thailand","color":"#FF9A3C","items":{"mango":2,"pineapple":1,"coconut":1,"lime":1}}],"rewards":[{"min":800,"tier":"Bronze","title":"Free booster","detail":"Added to any smoothie you buy"},{"min":2500,"tier":"Silver","title":"R20 off a smoothie","detail":"Any flavour on the menu"},{"min":4500,"tier":"Gold","title":"Half-price second smoothie","detail":"Buy one, bring a friend"}],"voucher":{"prefix":"P10","validDays":7,"claimsPerDay":1,"link":{"label":"Order ahead on the PRO10 app","url":"https://pro10.co.za/app"},"staffPin":"1010","terms":"One reward per person per day. Redeem at the PRO10 pod, Central Square, Sandton. Not exchangeable for cash."},"lead":{"webhookUrl":"","trackPlays":true,"marketingConsent":"Yes, send me PRO10 specials by email or WhatsApp. I can opt out any time."}};</script>
 <script>
 (function () {
 'use strict';
@@ -286,6 +291,9 @@ const C = CFG.brand.colors;
 const root = document.documentElement.style;
 root.setProperty('--primary', C.primary); root.setProperty('--accent', C.accent);
 root.setProperty('--good', C.good); root.setProperty('--ink', C.ink);
+root.setProperty('--text', C.text || C.ink); root.setProperty('--surface', C.surface || '#fff');
+const FONTS = CFG.brand.fonts || {}, BODY = FONTS.body || "'Fredoka',ui-rounded,system-ui,sans-serif";
+root.setProperty('--font', BODY); root.setProperty('--display', FONTS.display || BODY);
 root.setProperty('--bg-top', C.bgTop); root.setProperty('--bg-bottom', C.bgBottom);
 
 /* ------------------------------------------------------------ ingredients */
@@ -332,6 +340,83 @@ const KINDS = {
     c.moveTo(0, r * .3); c.lineTo(-r * .4, 0); c.moveTo(0, r * .3); c.lineTo(r * .4, 0);
     c.moveTo(0, -r * .15); c.lineTo(-r * .32, -r * .4); c.moveTo(0, -r * .15); c.lineTo(r * .32, -r * .4); c.stroke();
   } },
+  chocolate: { type: 'fruit', juice: '#7A4632', draw(c, r) {
+    c.save(); c.rotate(-.12);
+    c.fillStyle = '#3B1D12'; rr(c, -r * .8, -r * .72, r * 1.6, r * 1.6, r * .16); c.fill();
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const x = -r * .74 + i * r * .76, y = -r * .78 + j * r * .76;
+      c.fillStyle = '#7A4632'; rr(c, x, y, r * .7, r * .7, r * .1); c.fill();
+      c.fillStyle = '#9C6046'; rr(c, x + r * .1, y + r * .08, r * .5, r * .44, r * .07); c.fill();
+      c.fillStyle = 'rgba(255,225,200,.45)'; rr(c, x + r * .15, y + r * .13, r * .28, r * .07, r * .03); c.fill();
+    }
+    c.restore();
+  } },
+  coconut: { type: 'fruit', juice: '#FFFFFF', draw(c, r) {
+    c.fillStyle = '#8A5A36'; c.beginPath(); c.arc(0, 0, r * .95, 0, 7); c.fill();
+    c.fillStyle = '#FFFDF6'; c.beginPath(); c.arc(0, 0, r * .8, 0, 7); c.fill();
+    c.fillStyle = '#E4DCCB'; c.beginPath(); c.arc(0, 0, r * .5, 0, 7); c.fill();
+    c.fillStyle = '#F6F0E2'; c.beginPath(); c.ellipse(0, r * .1, r * .44, r * .36, 0, 0, 7); c.fill();
+  } },
+  cinnamon: { type: 'fruit', juice: '#C9763A', draw(c, r) {
+    c.save(); c.rotate(-.6);
+    [-.3, .3].forEach(k => {
+      c.fillStyle = '#B4622C'; rr(c, -r, k * r - r * .26, r * 2, r * .52, r * .2); c.fill();
+      c.fillStyle = '#DB8D50'; rr(c, -r * .8, k * r - r * .19, r * 1.5, r * .1, r * .05); c.fill();
+      c.fillStyle = '#6B3416'; c.beginPath(); c.ellipse(r * .88, k * r, r * .12, r * .2, 0, 0, 7); c.fill();
+      c.strokeStyle = '#E9A56B'; c.lineWidth = r * .05; c.beginPath(); c.ellipse(r * .88, k * r, r * .06, r * .1, 0, 0, 5); c.stroke();
+    });
+    c.fillStyle = '#F8C478'; c.fillRect(-r * .22, -r * .6, r * .18, r * 1.2); c.restore();
+  } },
+  apple: { type: 'fruit', juice: '#A9D64B', draw(c, r) {
+    c.fillStyle = '#8CC63F'; c.beginPath(); c.moveTo(0, -r * .5);
+    c.bezierCurveTo(r * .5, -r * .95, r * 1.15, -r * .4, r * .85, r * .3); c.bezierCurveTo(r * .65, r * .95, r * .25, r, 0, r * .85);
+    c.bezierCurveTo(-r * .25, r, -r * .65, r * .95, -r * .85, r * .3); c.bezierCurveTo(-r * 1.15, -r * .4, -r * .5, -r * .95, 0, -r * .5); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(-r * .48, -r * .15, r * .13, r * .28, .4, 0, 7); c.fill();
+    c.strokeStyle = '#8A5A36'; c.lineWidth = r * .12; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -r * .45); c.lineTo(r * .1, -r * .9); c.stroke();
+    c.fillStyle = '#4E9A2E'; c.beginPath(); c.ellipse(r * .38, -r * .82, r * .28, r * .12, -.4, 0, 7); c.fill();
+  } },
+  tea: { type: 'fruit', juice: '#C98A3A', draw(c, r) {
+    c.save(); c.rotate(.35);
+    [[-.75, .1], [.75, .1], [0, -.25]].forEach(k => {
+      c.save(); c.translate(0, r * .55); c.rotate(k[0]); c.fillStyle = k[0] ? '#3F8F4F' : '#5DB56B';
+      c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-r * .5, -r * .7, 0, -r * 1.45); c.quadraticCurveTo(r * .5, -r * .7, 0, 0); c.fill();
+      c.strokeStyle = '#C5EBC2'; c.lineWidth = r * .05; c.beginPath(); c.moveTo(0, -r * .1); c.lineTo(0, -r * 1.2); c.stroke(); c.restore();
+    });
+    c.strokeStyle = '#3F8F4F'; c.lineWidth = r * .12; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, r * .5); c.lineTo(0, r * .95); c.stroke(); c.restore();
+  } },
+  ginger: { type: 'fruit', juice: '#F0D48A', draw(c, r) {
+    c.fillStyle = '#D9A866';
+    [[0, .1, .75, .42, -.3], [-.45, -.3, .32, .48, -.5], [.5, -.25, .3, .5, .5], [.45, .45, .4, .26, .5]].forEach(e => { c.beginPath(); c.ellipse(e[0] * r, e[1] * r, e[2] * r, e[3] * r, e[4], 0, 7); c.fill(); });
+    c.fillStyle = '#F7E3A6'; c.beginPath(); c.ellipse(.62 * r, -.58 * r, r * .2, r * .13, .5, 0, 7); c.fill();
+    c.strokeStyle = '#B07F42'; c.lineWidth = r * .05; c.lineCap = 'round';
+    [-.35, -.05, .25].forEach(x => { c.beginPath(); c.moveTo(x * r, -r * .1); c.quadraticCurveTo(x * r + r * .1, r * .15, x * r, r * .36); c.stroke(); });
+  } },
+  peanut: { type: 'fruit', juice: '#E3B06A', draw(c, r) {
+    c.save(); c.rotate(.6); c.fillStyle = '#DDA85F';
+    c.beginPath(); c.arc(0, -r * .46, r * .5, 0, 7); c.fill(); c.beginPath(); c.arc(0, r * .42, r * .56, 0, 7); c.fill(); c.fillRect(-r * .38, -r * .4, r * .76, r * .7);
+    c.strokeStyle = '#A9763A'; c.lineWidth = r * .05; c.lineCap = 'round';
+    [-.24, 0, .24].forEach(x => { c.beginPath(); c.moveTo(x * r, -r * .8); c.quadraticCurveTo(x * r * .6, 0, x * r * 1.2, r * .82); c.stroke(); });
+    [-.6, -.3, .25, .55].forEach(y => { c.beginPath(); c.moveTo(-r * .36, y * r); c.quadraticCurveTo(0, y * r + r * .1, r * .36, y * r); c.stroke(); });
+    c.restore();
+  } },
+  honey: { type: 'fruit', juice: '#FFB52E', draw(c, r) {
+    const hex = (x, y, q, f) => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = f; c.fill(); };
+    for (let i = 0; i < 7; i++) { const a = i * Math.PI / 3, d = i < 6 ? r * .62 : 0, x = Math.cos(a) * d, y = Math.sin(a) * d; hex(x, y, r * .38, '#D98A0B'); hex(x, y, r * .28, i % 3 ? '#FFC445' : '#FFDD85'); }
+  } },
+  pineapple: { type: 'fruit', juice: '#FFD84A', draw(c, r) {
+    c.fillStyle = '#3F9A4E';
+    [-.7, -.35, 0, .35, .7].forEach(a => { c.save(); c.translate(0, -r * .3); c.rotate(a); c.beginPath(); c.moveTo(-r * .16, 0); c.lineTo(0, -r * .78); c.lineTo(r * .16, 0); c.fill(); c.restore(); });
+    c.save(); c.beginPath(); c.ellipse(0, r * .3, r * .58, r * .7, 0, 0, 7); c.fillStyle = '#FFC52E'; c.fill(); c.clip();
+    c.strokeStyle = '#D48A12'; c.lineWidth = r * .06;
+    for (let i = -4; i < 5; i++) { c.beginPath(); c.moveTo(i * r * .28 - r, -r * .7); c.lineTo(i * r * .28 + r, r * 1.3); c.moveTo(i * r * .28 + r, -r * .7); c.lineTo(i * r * .28 - r, r * 1.3); c.stroke(); }
+    c.restore();
+  } },
+  lime: { type: 'fruit', juice: '#B7E34A', draw(c, r) {
+    c.fillStyle = '#4FA62E'; c.beginPath(); c.arc(0, 0, r * .85, 0, 7); c.fill();
+    c.fillStyle = '#F1FBD0'; c.beginPath(); c.arc(0, 0, r * .74, 0, 7); c.fill();
+    c.fillStyle = '#A6DB3C';
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(a) * r * .1, Math.sin(a) * r * .1); c.arc(0, 0, r * .66, a - .31, a + .31); c.closePath(); c.fill(); }
+  } },
   scoop: { type: 'boost', draw(c, r) {
     c.fillStyle = 'rgba(255,182,39,.3)'; c.beginPath(); c.arc(0, 0, r * 1.2, 0, 7); c.fill();
     const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#FFE28A'); g.addColorStop(1, '#F5A300');
@@ -348,7 +433,7 @@ const KINDS = {
     for (let i = 0; i < 8; i++) { const a = i * .785 + .3; c.save(); c.translate(Math.cos(a) * r * .58, Math.sin(a) * r * .58 - r * .02); c.rotate(a * 2.3); c.fillStyle = cols[i % 4]; c.fillRect(-r * .1, -r * .035, r * .2, r * .07); c.restore(); }
   } },
   soda: { type: 'junk', draw(c, r) {
-    c.fillStyle = '#5A2D82'; rr(c, -r * .52, -r * .88, r * 1.04, r * 1.76, r * .2); c.fill();
+    c.fillStyle = '#C4262E'; rr(c, -r * .52, -r * .88, r * 1.04, r * 1.76, r * .2); c.fill();
     c.fillStyle = '#C9C2D6'; rr(c, -r * .44, -r * .98, r * .88, r * .2, r * .08); c.fill();
     c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-r * .52, -r * .2); c.quadraticCurveTo(0, -r * .55, r * .52, -r * .05);
     c.lineTo(r * .52, r * .25); c.quadraticCurveTo(0, -r * .2, -r * .52, r * .12); c.closePath(); c.fill();
@@ -356,11 +441,12 @@ const KINDS = {
 };
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
-const FRUITS = Object.keys(KINDS).filter(k => KINDS[k].type === 'fruit');
+// Only toss ingredients this client's recipes actually use.
+const FRUITS = Object.keys(KINDS).filter(k => KINDS[k].type === 'fruit' && CFG.recipes.some(r => r.items[k]));
 const JUNK = Object.keys(KINDS).filter(k => KINDS[k].type === 'junk');
 
 // Pre-render each ingredient once: sprites for the canvas, data URLs for the HUD.
-const SPRITE = 96, sprites = {}, icons = {};
+const SPRITE = 240, sprites = {}, icons = {};
 Object.keys(KINDS).forEach(k => {
   const cv = document.createElement('canvas'); cv.width = cv.height = SPRITE;
   const c = cv.getContext('2d'); c.translate(SPRITE / 2, SPRITE / 2); KINDS[k].draw(c, SPRITE * .36);
@@ -399,9 +485,34 @@ function resize() {
   W = r.width; H = r.height; U = clamp(W / 400, .8, 1.15);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  buildScene(dpr); if (S && S.running) draw(0); else { paintWall(); paintCounter(); }
 }
 window.addEventListener('resize', resize);
-const cupW = () => 84 * U, cupH = () => 72 * U, cupY = () => H - 24 - cupH();
+
+/* The shop: tiled wall with warm lights behind, slatted counter in front. */
+let wall = null, front = null;
+function layer(h, dpr) { const l = document.createElement('canvas'); l.width = Math.round(W * dpr); l.height = Math.round(h * dpr); const c = l.getContext('2d'); c.scale(dpr, dpr); return [l, c]; }
+function buildScene(dpr) {
+  const sc = CFG.brand.scene; if (!sc || !W || !H) { wall = front = null; return; }
+  let c; [wall, c] = layer(H, dpr);
+  c.fillStyle = sc.wall; c.fillRect(0, 0, W, H);
+  c.strokeStyle = sc.tile; c.lineWidth = 1;
+  for (let x = 0; x < W; x += 11) { c.beginPath(); c.moveTo(x + .5, 0); c.lineTo(x + .5, H); c.stroke(); }
+  for (let y = 0; y < H; y += 44) { c.beginPath(); c.moveTo(0, y + .5); c.lineTo(W, y + .5); c.stroke(); }
+  const glow = (x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; };
+  const v = c.createRadialGradient(W / 2, H * .45, H * .12, W / 2, H * .5, H * .7); v.addColorStop(0, 'rgba(0,0,0,.15)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+  glow(W * .5, H, H * .42, sc.light, .34); glow(W, H * .3, W * .7, C.primary, .22); glow(0, H * .1, W * .7, sc.light, .16);
+  [[.1, .36, 20], [.87, .55, 26], [.2, .62, 14], [.74, .27, 15], [.94, .7, 12], [.06, .74, 24]].forEach(b => { c.globalAlpha = .13; c.fillStyle = sc.light; c.beginPath(); c.arc(b[0] * W, b[1] * H, b[2] * U, 0, 7); c.fill(); }); c.globalAlpha = 1;
+  const h = H - counterY(); [front, c] = layer(h, dpr);
+  c.fillStyle = sc.slatDark; c.fillRect(0, 0, W, h);
+  for (let y = 15 * U; y < h; y += 11 * U) { const g = c.createLinearGradient(0, y, 0, y + 9 * U); g.addColorStop(0, sc.slat); g.addColorStop(1, sc.slatDark); c.fillStyle = g; c.fillRect(0, y, W, 9 * U); }
+  const g = c.createLinearGradient(0, 11 * U, 0, h); g.addColorStop(0, sc.light); g.addColorStop(.35, 'rgba(255,196,107,.15)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = g; c.globalAlpha = .75; c.fillRect(0, 11 * U, W, h); c.globalAlpha = 1;
+  c.fillStyle = sc.counter; c.fillRect(0, 0, W, 12 * U); c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(0, 0, W, 1.2);
+}
+function paintWall() { if (wall) ctx.drawImage(wall, 0, 0, W, H); else ctx.clearRect(0, 0, W, H); }
+function paintCounter() { if (front) ctx.drawImage(front, 0, counterY(), W, H - counterY()); }
+const counterY = () => H - 76 * U; // top of the counter the cup stands on
+const cupW = () => 74 * U, cupH = () => 104 * U, cupY = () => counterY() + 5 - cupH();
 const JUICE = { strawberry: '#E8334F', banana: '#FFD23F', blueberry: '#4656D8', mango: '#FF9F1C', spinach: '#17A673' };
 
 /* ------------------------------------------------------------- game state */
@@ -413,7 +524,7 @@ function newOrder(prevName) {
   const r = pick(options.length ? options : CFG.recipes);
   const need = [];
   Object.keys(r.items).forEach(k => { for (let i = 0; i < r.items[k]; i++) need.push({ kind: k, got: false }); });
-  return { name: r.name, color: r.color, need };
+  return { name: r.name, origin: r.origin || 'Order', color: r.color, need };
 }
 
 function startGame() {
@@ -474,13 +585,13 @@ function sliceItem(it, ang) {
   [1, -1].forEach(s => S.halves.push({ kind: it.kind, r: it.r, x: it.x, y: it.y, vx: it.vx * .5 + nx * s * 120, vy: Math.min(it.vy, 0) * .35 + ny * s * 120 - 70, rot0: it.rot, spin: 0, vr: s * rand(2, 5), cut: ang, side: s }));
   if (T === 'junk') {
     S.lives--; S.streak = 0; S.shake = .35; S.chain.n = 0; sfx.junk();
-    burst(it.x, it.y, '#5A2D82', 14); floatText(it.x, it.y - 20, 'Junk!', '#B3122F');
+    burst(it.x, it.y, '#C4262E', 14); floatText(it.x, it.y - 20, 'Junk!', '#FF5A4D');
     if (S.lives <= 0) endGame('lives');
   } else if (T === 'boost') {
     S.boost = 7; sfx.boost(); burst(it.x, it.y, C.accent, 24); floatText(W / 2, H * .42, G.boostName + ' x2', C.accent, true);
   } else {
     S.chain.n++; S.chain.t = .25; S.chain.x = it.x; S.chain.y = it.y;
-    burst(it.x, it.y, JUICE[it.kind] || S.order.color, 12);
+    burst(it.x, it.y, KINDS[it.kind].juice || JUICE[it.kind] || S.order.color, 12);
     const slot = S.order.need.find(n => n.kind === it.kind && !n.got);
     if (slot) {
       slot.got = true; const pts = 20 * mult; S.score += pts; S.wobble = .25;
@@ -488,7 +599,7 @@ function sliceItem(it, ang) {
       floatText(it.x, it.y - 20, '+' + pts, C.good);
       if (got === S.order.need.length) completeOrder();
     } else {
-      const pts = 5 * mult; S.score += pts; sfx.other(); floatText(it.x, it.y - 20, '+' + pts, C.ink);
+      const pts = 5 * mult; S.score += pts; sfx.other(); floatText(it.x, it.y - 20, '+' + pts, C.text || C.ink);
     }
   }
   renderHud();
@@ -499,7 +610,7 @@ function completeOrder() {
   const bonus = (100 + 25 * Math.min(S.streak - 1, 4)) * (S.boost > 0 ? 2 : 1);
   S.score += bonus; S.time = Math.min(G.duration, S.time + 2); sfx.blend();
   burst(W / 2, cupY(), S.order.color, 34);
-  floatText(W / 2, H * .42, S.order.name + '! +' + bonus, S.order.color, true);
+  floatText(W / 2, H * .42, S.order.name + ' +' + bonus, C.good, true);
   const t = $('h-ticket'); t.classList.remove('done'); void t.offsetWidth; t.classList.add('done');
   S.order = newOrder(S.order.name); renderHud(true);
 }
@@ -526,16 +637,14 @@ function update(dt) {
 }
 
 function draw(dt) {
-  ctx.clearRect(0, 0, W, H);
+  paintWall();
   ctx.save();
   if (S.shake > 0) { S.shake -= dt; ctx.translate(rand(-5, 5) * S.shake * 3, rand(-4, 4) * S.shake * 3); }
-  ctx.fillStyle = 'rgba(42,18,56,.1)'; ctx.beginPath(); ctx.ellipse(W / 2, H - 21, cupW() * .5, 7, 0, 0, 7); ctx.fill();
   S.items.forEach(it => {
     ctx.save(); ctx.translate(it.x, it.y);
-    if (KINDS[it.kind].type === 'junk') { ctx.fillStyle = 'rgba(179,18,47,.14)'; ctx.beginPath(); ctx.arc(0, 0, it.r * 1.25, 0, 7); ctx.fill(); }
+    if (KINDS[it.kind].type === 'junk') { ctx.fillStyle = 'rgba(255,60,50,.2)'; ctx.strokeStyle = 'rgba(255,90,77,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, it.r * 1.25, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.rotate(it.rot); const s = it.r / .36; ctx.drawImage(sprites[it.kind], -s / 2, -s / 2, s, s); ctx.restore();
   });
-  drawCup(dt); // drawn over whole fruit so it appears to leap out from behind the cup
   for (let i = S.halves.length - 1; i >= 0; i--) {
     const h = S.halves[i]; h.vy += H * 1.5 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.spin += h.vr * dt;
     if (h.y - h.r * 2 > H) { S.halves.splice(i, 1); continue; }
@@ -544,6 +653,10 @@ function draw(dt) {
     ctx.beginPath(); ctx.rect(-R, h.side > 0 ? 0 : -R, R * 2, R); ctx.clip();
     ctx.rotate(h.rot0 - h.cut); ctx.drawImage(sprites[h.kind], -s / 2, -s / 2, s, s); ctx.restore();
   }
+  // Counter and cup go on top, so everything leaps out from behind the bar.
+  paintCounter();
+  if (S.wobble > 0) S.wobble -= dt;
+  drawCup(ctx, W / 2, counterY() + 5, cupW(), S.order.color, S.fill, S.elapsed, S.boost > 0, Math.max(0, S.wobble));
   for (let i = S.parts.length - 1; i >= 0; i--) {
     const p = S.parts[i]; p.life -= dt; if (p.life <= 0) { S.parts.splice(i, 1); continue; }
     p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -555,8 +668,10 @@ function draw(dt) {
   for (let i = S.texts.length - 1; i >= 0; i--) {
     const t = S.texts[i]; t.life -= dt * (t.big ? .8 : 1.5); if (t.life <= 0) { S.texts.splice(i, 1); continue; }
     t.y -= 46 * dt; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
-    ctx.font = '700 ' + (t.big ? 30 : 20) * U + 'px Fredoka, ui-rounded, system-ui, sans-serif';
-    ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.strokeText(t.text, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
+    let size = (t.big ? 26 : 20) * U; ctx.font = '800 ' + size + 'px ' + BODY;
+    const tw = ctx.measureText(t.text).width; if (tw > W - 32) { size *= (W - 32) / tw; ctx.font = '800 ' + size + 'px ' + BODY; }
+    const half = Math.min(tw, W - 32) / 2 + 12; t.x = clamp(t.x, half, W - half);
+    ctx.lineWidth = 6; ctx.strokeStyle = C.surface ? C.ink : '#fff'; ctx.strokeText(t.text, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
   }
   ctx.globalAlpha = 1; ctx.restore();
 }
@@ -571,33 +686,46 @@ function drawTrail() {
     for (let i = 1; i < S.trail.length; i++) {
       const a = S.trail[i - 1], b = S.trail[i]; if (b.brk) continue;
       const k = 1 - (now - b.t) / TRAIL_LIFE; if (k <= 0) continue;
-      ctx.globalAlpha = pass ? k : k * .3; ctx.strokeStyle = C.primary; ctx.lineWidth = (pass ? 6 : 16) * k * U;
+      ctx.globalAlpha = pass ? k : k * .55; ctx.strokeStyle = pass && C.surface ? '#fff' : C.primary; ctx.lineWidth = (pass ? 6 : 16) * k * U;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
 }
 
-function drawCup(dt) {
-  const w = cupW(), h = cupH(), x = W / 2, y = cupY(), bw = w * .7;
-  if (S.wobble > 0) S.wobble -= dt;
-  ctx.save(); ctx.translate(x, y + h); ctx.scale(1 + Math.max(0, S.wobble) * .3, 1 - Math.max(0, S.wobble) * .3); ctx.translate(0, -h);
-  const body = () => { ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(bw / 2, h - 10); ctx.quadraticCurveTo(bw / 2, h, bw / 2 - 10, h); ctx.lineTo(-bw / 2 + 10, h); ctx.quadraticCurveTo(-bw / 2, h, -bw / 2, h - 10); ctx.closePath(); };
-  if (S.boost > 0) { ctx.shadowColor = C.accent; ctx.shadowBlur = 26; }
-  body(); ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill(); ctx.shadowBlur = 0;
-  ctx.save(); body(); ctx.clip();
-  const lvl = h * (1 - .12 - S.fill * .8);
-  ctx.fillStyle = S.order.color; ctx.beginPath(); ctx.moveTo(-w, lvl);
-  for (let i = -w; i <= w; i += 8) ctx.lineTo(i, lvl + Math.sin(i * .09 + S.elapsed * 5) * 2.5);
-  ctx.lineTo(w, h); ctx.lineTo(-w, h); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(-w * .34, 0, w * .09, h);
-  ctx.restore();
-  body(); ctx.lineWidth = 3.5; ctx.strokeStyle = C.ink; ctx.stroke();
-  ctx.fillStyle = C.ink; rr(ctx, -w / 2 - 5, -7, w + 10, 11, 5.5); ctx.fill();
-  ctx.fillStyle = '#fff'; rr(ctx, -bw * .42, h * .42, bw * .84, h * .3, 8); ctx.fill();
-  ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '700 ' + 14 * U + 'px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.fillText(CFG.brand.cupText, 0, h * .58);
-  ctx.textBaseline = 'alphabetic'; ctx.restore();
+// Takeaway cup with flat lid, straw and the logo running down a dark label.
+function drawCup(c, x, base, w, color, fill, t, glow, wob) {
+  const h = w * 1.4, bw = w * .74;
+  c.save(); c.translate(x, base); c.scale(1 + wob * .3, 1 - wob * .3); c.translate(0, -h);
+  const body = () => { const q = w * .1; c.beginPath(); c.moveTo(-w / 2, 0); c.lineTo(w / 2, 0); c.lineTo(bw / 2 + 1, h - q); c.quadraticCurveTo(bw / 2, h, bw / 2 - q, h); c.lineTo(-bw / 2 + q, h); c.quadraticCurveTo(-bw / 2, h, -bw / 2 - 1, h - q); c.closePath(); };
+  // straw
+  const sw = w * .1, g = c.createLinearGradient(-sw / 2, 0, sw / 2, 0); g.addColorStop(0, '#26262A'); g.addColorStop(.4, '#8A8A92'); g.addColorStop(1, '#1A1A1D');
+  c.fillStyle = g; rr(c, -sw / 2, -w * .62, sw, w * .6, sw * .4); c.fill();
+  if (glow) { c.shadowColor = C.accent; c.shadowBlur = 28; }
+  body(); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); c.shadowBlur = 0;
+  c.save(); body(); c.clip();
+  const lvl = h * (1 - .08 - fill * .84);
+  c.fillStyle = color; c.beginPath(); c.moveTo(-w, lvl);
+  for (let i = -w; i <= w; i += 6) c.lineTo(i, lvl + Math.sin(i * .09 + t * 5) * w * .025);
+  c.lineTo(w, h); c.lineTo(-w, h); c.closePath(); c.fill();
+  const sh = c.createLinearGradient(-w / 2, 0, w / 2, 0); sh.addColorStop(0, 'rgba(0,0,0,.3)'); sh.addColorStop(.2, 'rgba(255,255,255,.3)'); sh.addColorStop(.32, 'rgba(255,255,255,0)'); sh.addColorStop(.75, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.4)');
+  c.fillStyle = sh; c.fillRect(-w, 0, w * 2, h); c.restore();
+  body(); c.lineWidth = Math.max(1, w * .02); c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke();
+  // lid
+  c.fillStyle = 'rgba(235,235,240,.55)'; rr(c, -w * .46, -w * .13, w * .92, w * .12, w * .04); c.fill();
+  c.fillStyle = 'rgba(250,250,252,.9)'; rr(c, -w * .55, -w * .045, w * 1.1, w * .09, w * .045); c.fill();
+  // label
+  const lw = w * .3, lh = h * .7; c.fillStyle = '#0B090A'; rr(c, -lw / 2, h * .17, lw, lh, lw * .48); c.fill();
+  c.translate(0, h * .17 + lh / 2); c.rotate(Math.PI / 2);
+  const L = CFG.brand.logo;
+  if (L) { const k = lh * .76 / L.width; c.scale(k, k); c.translate(-L.width / 2, -L.height / 2); paintLogo(c); }
+  else { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 ' + lw * .5 + 'px ' + BODY; c.fillText(CFG.brand.cupText, 0, 0); }
+  c.restore();
+}
+function paintLogo(c) {
+  const L = CFG.brand.logo, k = Math.tan((L.skew || 0) * Math.PI / 180);
+  c.save(); c.transform(1, 0, -k, 1, k * L.height, 0);
+  L.parts.forEach(p => { c.fillStyle = p.color; c.fill(new Path2D(p.d), 'evenodd'); }); c.restore();
 }
 
 function frame(now) {
@@ -615,7 +743,7 @@ function renderHud(rebuild) {
   [].forEach.call(lives.children, (el, i) => el.classList.toggle('off', i >= S.lives));
   const box = $('h-items');
   if (rebuild) {
-    $('h-recipe').textContent = S.order.name; $('h-ticket').style.borderLeftColor = S.order.color; box.innerHTML = '';
+    $('h-recipe').textContent = S.order.name; $('h-origin').textContent = S.order.origin; $('h-ticket').style.borderLeftColor = S.order.color; box.innerHTML = '';
     S.order.need.forEach(n => { const im = new Image(); im.src = icons[n.kind]; im.alt = n.kind; box.appendChild(im); });
   }
   S.order.need.forEach((n, i) => box.children[i] && box.children[i].classList.toggle('got', n.got));
@@ -624,9 +752,10 @@ function renderHud(rebuild) {
 
 function endGame(why) {
   if (!S.running) return;
-  S.running = false; sfx.over(); $('hud').hidden = true;
+  S.running = false; S.items = []; S.halves = []; sfx.over(); $('hud').hidden = true;
   const best = store.get('best', 0); if (S.score > best) store.set('best', S.score);
   store.set('plays', store.get('plays', 0) + 1);
+  if (CFG.lead.trackPlays) post({ event: 'game_finished', score: S.score, tier: (REWARDS[tierFor(S.score)] || { tier: 'None' }).tier });
   setTimeout(() => showResult(S.score, S.score > best && best > 0, why), 650);
 }
 
@@ -669,16 +798,17 @@ function makeCode(tier) {
   return CFG.voucher.prefix + '-' + REWARDS[tier].tier[0].toUpperCase() + '-' + s;
 }
 
-function sendLead(event, v) {
+function post(data) {
   const url = CFG.lead.webhookUrl; if (!url) return;
-  const r = REWARDS[v.tier];
   try {
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({
-      event, first_name: v.name, email: v.email, phone: v.phone || '', instagram: v.instagram || '', marketing_consent: v.consent,
-      score: v.score, tier: r.tier, reward: r.title, voucher_code: v.code,
-      voucher_expires: new Date(v.expires).toISOString(), client: CFG.slug, game: G.title, source: 'e4l-games'
-    }) }).catch(e => console.error('webhook', e));
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify(Object.assign(data, { client: CFG.slug, game: G.title, source: 'e4l-games' })) }).catch(e => console.error('webhook', e));
   } catch (e) { console.error('webhook', e); }
+}
+function sendLead(event, v) {
+  const r = REWARDS[v.tier];
+  post({ event, first_name: v.name, email: v.email, phone: v.phone || '', instagram: v.instagram || '', marketing_consent: v.consent,
+    score: v.score, tier: r.tier, reward: r.title, voucher_code: v.code, voucher_expires: new Date(v.expires).toISOString() });
 }
 
 /* --------------------------------------------------------------- screens */
@@ -686,17 +816,26 @@ const SCREENS = ['s-start', 's-result', 's-claim', 's-voucher'];
 function show(id) { SCREENS.forEach(s => { $(s).hidden = s !== id; }); if (id) $(id).scrollTop = 0; }
 
 function buildStart() {
-  $('st-eyebrow').textContent = CFG.brand.name + ' · ' + CFG.brand.location;
+  const L = CFG.brand.logo;
+  $('st-eyebrow').textContent = (L ? '' : CFG.brand.name + ' \u00b7 ') + CFG.brand.location;
+  if (L) {
+    const cv2 = $('st-logo'), k = 3 * 168 / L.width; cv2.width = L.width * k; cv2.height = L.height * k;
+    const c = cv2.getContext('2d'); c.scale(k, k); paintLogo(c); cv2.setAttribute('aria-label', CFG.brand.name); cv2.hidden = false;
+  }
+  // The range, lined up on the bar.
+  const lu = $('st-cups'), lw = 330, lh = 112; lu.width = lw * 3; lu.height = lh * 3;
+  const lc = lu.getContext('2d'); lc.scale(3, 3);
+  CFG.recipes.slice(0, 5).forEach((r, i, all) => drawCup(lc, lw / 2 + (i - (all.length - 1) / 2) * 66, lh - 2, 50, r.color, 1, i, false, 0));
   const words = G.title.split(' '), h = $('st-title'); h.textContent = words[0] + ' ';
   if (words.length > 1) { const em = document.createElement('em'); em.textContent = words.slice(1).join(' '); h.appendChild(em); }
   $('st-tag').textContent = G.tagline;
   const how = $('st-howto'); how.innerHTML = '';
-  [['strawberry', 'Slice what\u2019s on the order'], ['donut', 'Don\u2019t slice the junk'], ['scoop', 'Slice the bolt for double points']].forEach(x => {
+  [[FRUITS[0], 'Slice what\u2019s on the order'], ['donut', 'Don\u2019t slice the junk'], ['scoop', 'Slice the bolt for double points']].forEach(x => {
     const d = document.createElement('div'), im = new Image(); im.src = icons[x[0]]; im.alt = ''; d.appendChild(im); d.appendChild(document.createTextNode(x[1])); how.appendChild(d);
   });
   ladder($('st-ladder'), -1);
   $('st-play').textContent = 'Play \u2013 ' + G.duration + ' seconds';
-  const best = store.get('best', 0); $('st-best').textContent = best ? 'Your best: ' + fmt(best) : 'Swipe across the fruit to slice it. That\u2019s it.';
+  const best = store.get('best', 0); $('st-best').textContent = best ? 'Your best: ' + fmt(best) : 'Swipe across the ingredients to slice them. That\u2019s it.';
   $('st-voucher').hidden = !currentVoucher();
 }
 
@@ -713,6 +852,7 @@ function ladder(el, hit) {
 
 let pending = null; // {score, tier} waiting to be claimed
 function showResult(score, isBest, why) {
+  cancelAnimationFrame(raf); paintWall(); paintCounter(); // clear the bar behind the result
   const tier = tierFor(score), next = REWARDS[tier + 1], prevMin = tier >= 0 ? REWARDS[tier].min : 0;
   pending = { score, tier };
   $('rs-eyebrow').textContent = isBest ? 'New personal best' : why === 'lives' ? 'Too much junk' : 'Time\u2019s up';
@@ -746,6 +886,8 @@ function showVoucher() {
   $('vc-title').textContent = r.title; $('vc-detail').textContent = r.detail; $('vc-code').textContent = v.code;
   $('vc-meta').textContent = v.name + ' · valid until ' + niceDate(v.expires);
   $('vc-terms').textContent = CFG.voucher.terms;
+  const link = CFG.voucher.link; $('vc-link').hidden = !link;
+  if (link) { $('vc-link').textContent = link.label; $('vc-link').href = link.url; }
   $('vc-stamp').hidden = !v.redeemed; $('vc-card').classList.toggle('used', !!v.redeemed);
   $('vc-staff').hidden = !!v.redeemed; $('vc-pin').hidden = true; $('vc-pinerr').textContent = '';
   show('s-voucher');
