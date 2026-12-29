@@ -171,6 +171,14 @@ Without these the emails have nothing to point at:
 - **Monthly product:** asked again (is it Vault monthly, $19.99? what discount, window, list?).
 - **Both LIVE rows above are over** and should move to Past promos once Chosen confirms.
 
+### Status, 2026-12-29 (Tuesday writer)
+
+- **No live row covers the week of Jan 4, so that batch carries no promo and no deadline.** Nothing in this file spans into the week of Jan 11.
+- **The Christmas Vault sale (not a row here) ends Sat Jan 2**, two days before the week starts. Daniel, Dec 25: "The Vault page is live with the Christmas offer (Lifetime $149, Lite $39), and both checkouts work." His Dec 28 report: the two Vault emails so far opened at 8.6% and 4.9% and clicked at 0.1% and 0.15%. **Chosen: once it closes, say what it sold, so Past promos has a baseline.**
+- **joineat4life.com/vault returned a 403 bot check** to this session on 2026-12-29 (not evidence that it's down). No email links to it.
+- **Monthly product:** asked again. The page is due back at $19.99 a month on Jan 3 (Daniel's plan, Dec 11). Is that "the monthly product"? If so: the discount, the window, the list and the checkout URL.
+- **Both LIVE rows above are long over** and should move to Past promos once Chosen confirms.
+
 ---
 
 ## Past promos
