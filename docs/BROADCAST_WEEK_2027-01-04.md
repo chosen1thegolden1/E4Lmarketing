@@ -2,7 +2,7 @@
 
 **Send week:** 2027-01-04
 
-**Written 2026-12-29 (Tue) by the Tuesday writer routine.** The target week is the Monday six days after this Tuesday (Jan 4, 2027). No "today", "yesterday", "tomorrow" or "this morning" in any broadcast.
+**Edited 2026-12-29 (Tue) by the editor pass; see `docs/broadcasts/2027-01-04/EDITED.md`.** **Written 2026-12-29 (Tue) by the Tuesday writer routine.** The target week is the Monday six days after this Tuesday (Jan 4, 2027). No "today", "yesterday", "tomorrow" or "this morning" in any broadcast.
 
 **Research date: 2026-12-29.** Read at the source today: OpenAI, "Introducing Businesses in ChatGPT" (Nov 10, 2026, updated Nov 19 and Dec 7); OpenAI, "Businesses in ChatGPT" product page; OpenAI Help Center, "Setting up your business on ChatGPT" (A1, S2). Strava for Business, Chipotle case study (S3). Higgsfield "Image to Video AI" and Claude Academy "Create a custom webpage" (S1). **e4lagency.com and joineat4life.com returned a 403 bot check again on 2026-12-29**, so the lines quoted from them rest on the Friday check of 2026-12-18. The booking link loaded (200).
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | A1 | Who told ChatGPT about your shop? | Dec 28 batch, A1. Never sent. One line added (the website rule). |
 | A2 | Are you ready to level up in 2027? | **Queued, Chosen's own.** Dec 28 batch, A2. Never sent. |
-| A3 | What happens after they pay you? | **New.** |
+| A3 | They paid you. Then you disappeared. (editor's subject; was "What happens after they pay you?") | **New.** |
 | A-SUN | What year is your price from? | Dec 28 batch, A-SUN. Never sent. |
 | S1 | Not into businesses? Cool. Help an artist. | **Queued, possibility #5, Chosen's approved copy.** Dec 21 batch, S1. Never sent. |
 | S2 | Know something your barber doesn't? | Dec 28 batch, S1. Never sent. One line added (the website rule). |
@@ -119,7 +119,9 @@ But picture the wrong phone number sitting in there. Every customer who trusts i
 
 **You wouldn't let a stranger answer your phone. Don't let one write your introduction.**
 
-It's in beta. For now you need a website, and not every business can get in yet. Here's how to check yours:
+It's in beta. For now you need a website, and not every business can get in yet.
+
+Here's how to check yours:
 
 1. Sign in to ChatGPT on a computer and open Business Hub.
 
@@ -213,9 +215,9 @@ AI Marketing Made Easy
 
 ## A3 — Friday
 
-**Subject:** What happens after they pay you?
+**Subject:** They paid you. Then you disappeared.
 
-**Preview text:** Most shops go quiet. That's when the second sale walks.
+**Preview text:** Not on purpose. That's when the second sale walks.
 
 **Reader:** A-2 (busy, profitable, "we're fine") · **Angle:** Paradigm Shift (the sale is the start, not the end) · **Spoke:** front end → the call
 
@@ -292,7 +294,7 @@ A lot of owners can't remember. They picked a number back when they were nervous
 
 Then they got good. They got busy. The number never moved.
 
-I came up as a pro gamer. Nobody finishes a game in the gear they started with.
+In gaming, nobody finishes in the gear they started with.
 
 **You got better every year. Your price is still wearing its day-one gear.**
 
@@ -424,7 +426,9 @@ Yo [First Name],
 
 Try something tonight.
 
-Open ChatGPT. Type in the name of the person who cuts your hair. Or does your nails. Or makes your favorite plate. Add the city.
+Open ChatGPT.
+
+Type in the name of the person who cuts your hair. Or does your nails. Or makes your favorite plate. Add the city.
 
 Read what comes back. 👀
 
@@ -448,7 +452,9 @@ Next time you're in the chair, show them your phone.
 
 They sign in. They prove it's their shop. You sit next to them and read the steps out loud. 📱
 
-It's in beta, and for now the shop needs a website, so some won't get in yet. Fine. You still walked in with something useful.
+It's in beta, and for now the shop needs a website, so some won't get in yet.
+
+Fine. You still walked in with something useful.
 
 And now you're not a customer asking for a shot. You're the person who knows this stuff.
 
@@ -522,7 +528,7 @@ Not "start a business." Try "make one flyer for one shop I like."
 Your phone, an AI app, a timer. When it rings, you're done.
 
 3. Text one person what you made.
-Now somebody's seen it. That's more than most people get to.
+Now somebody's seen it. That's further than most get.
 
 Flyers. Posts. A one-page site. That's the kind of work businesses pay for, and you can practice it from your couch.
 
