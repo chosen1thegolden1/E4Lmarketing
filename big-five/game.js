@@ -6,8 +6,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const fmt = n => Math.round(n).toLocaleString('en-US');
 
-  const BETS = [20, 40, 60, 100, 160, 200, 300, 400, 600, 1000, 1500, 2000, 3000, 5000, 10000, 20000];
-  const BET_LEVEL = [1, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 14, 17, 20];            // level needed to unlock each bet
+  const BETS = [20, 40, 60, 100, 160, 200, 300, 400, 600, 1000, 1500, 2000, 3000, 5000, 10000, 20000, 30000, 50000];
+  const BET_LEVEL = [1, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 14, 17, 20, 22, 25];            // level needed to unlock each bet
   const RANKS = ['Tracker', 'Ranger', 'Warrior', 'Induna', 'Chief', 'Monarch of the Savanna'];
   const PRIZE_ANIMAL = {};       // smallest shield prize is the buffalo, the biggest the lion
   E.SHIELD_PRIZES.slice().sort((a, b) => a - b).forEach((p, i) => { PRIZE_ANIMAL[p] = ['BUFFALO', 'RHINO', 'LEOPARD', 'ELEPHANT', 'LION'][i]; });
@@ -557,6 +557,7 @@
   const stake = () => BETS[state.betIdx] * (state.bonusBet ? E.BONUS_BET_COST : 1);     // what a spin costs
   function drawBet() {
     $('bet').textContent = fmt(stake());
+    $('bet').classList.toggle('long', fmt(stake()).length >= 6);
     $('btnBoost').classList.toggle('on', !!state.bonusBet); $('btnBoost').disabled = busy || !!state.free;
     document.querySelector('.panel.bet').classList.toggle('boosted', !!state.bonusBet);
     $('betDown').disabled = state.betIdx === 0 || busy || !!state.free;
