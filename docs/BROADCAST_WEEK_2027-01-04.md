@@ -762,17 +762,34 @@ P.S. Send me what they said. If it's "being late," we'll work with it. 😂
 
 ## Friday freshness check
 
-To run **Fri 2027-01-01** (New Year's Day; send dates Jan 4 / Jan 6 / Jan 8 / Jan 10).
+**Run Fri 2027-01-01** (New Year's Day), against send dates Jan 4 / Jan 6 / Jan 8 / Jan 10. **Nothing in the copy changed. No email is dead, no bench swap, every link loads.**
 
-| Email | Source | What to confirm |
+**The batch is still not approved.** No `APPROVED.txt`, and no reply from Chosen in Slack since the editor's GO request on Dec 29 (nudged Dec 30, Dec 31 and Jan 1). Nothing went to Daniel or Abdullah today.
+
+| Email | Source | Result on 2027-01-01 |
 |---|---|---|
-| A1, S2 | openai.com/index/introducing-businesses-chatgpt/ | Still dated Nov 10, 2026; owners can still claim and update details; still a beta. |
-| A1, S2 | openai.com/business/businesses-in-chatgpt/ | "may show information about your business whether or not you have an agent"; "does not guarantee higher placement or sales"; "initially available to eligible businesses with a website". |
-| A1, S2 | help.openai.com/…/20001635 | Same steps; claimer must own or be authorized to represent the business. |
-| S3 | business.strava.com/case-studies/chipotle | Still says "The second Friday of January is known as Quitters Day". Check whether Strava has published its own Jan 12 release; if it has, tell Chosen, because the email would then be pointing at the older date. |
-| S1 | higgsfield.ai/image-to-video-ai · academy.claude.com/use-cases/create-a-custom-webpage | Image to video from a prompt; pages built and refined in conversation. |
-| A1, A3, A-SUN, B1 | e4lagency.com | **Not re-read on Dec 29 (403).** "reply in under 60 seconds, then gets followed up until they book". |
-| All student | joineat4life.com/xboxtoexec | **Not re-read on Dec 29 (403).** $9.95; chapter 1 "The Five Part System"; chapter 3 "Your First 90 Days". |
-| Booking link | cs-game-plan-call | Loaded (200) on 2026-12-29. Confirm Jan 4–8 is blocked and Jan 11 onward is open. |
-| Collision | Slack / GHL | Whether Daniel has anything of his own loaded for Jan 4–10. Never both. |
-| Training | Slack | Whether S-SUN should carry the Jan 10 training invite. |
+| A1, S2 | openai.com/index/introducing-businesses-chatgpt/ | **Holds.** Still dated Nov 10, 2026, with the Nov 19 and Dec 7 updates and nothing newer. Still "in beta". "Claim their organization in ChatGPT and, once verified, update key details"; insights still "the number of mentions and website clicks a business receives". |
+| A1, S2 | openai.com/business/businesses-in-chatgpt/ | **Holds.** All three sentences are there word for word: "may show information about your business whether or not you have an agent", "Claiming does not guarantee higher placement or sales", "Claiming is initially available to eligible businesses with a website". Still no price stated, so still no "free". |
+| A1, S2 | help.openai.com/…/20001635 | **Holds.** Same steps: sign in on the web, Business Hub, search by name, compare website and street address, verify (business phone, business email, website domain or Shopify), wait for approval. "You can claim a business if you own it or are authorized to represent it." The page was updated within the last day; the steps the emails use are unchanged. |
+| S3 | business.strava.com/case-studies/chipotle | **Holds.** "The second Friday of January is known as Quitters Day, the day people are most likely to forfeit New Year's resolutions." |
+| S3 | press.strava.com | **No Jan 12 release.** Newest items are Dec 16, 2026. Nothing on Quitter's Day, a second Tuesday or resolutions, so the email isn't pointing at a date Strava has replaced. |
+| S1 | higgsfield.ai/image-to-video-ai | **Holds.** "Start with a photo or illustration and describe what should happen next." |
+| S1 | academy.claude.com/use-cases/create-a-custom-webpage | **Holds.** Both quoted sentences are there. |
+| A1, A3, A-SUN, B1 | e4lagency.com | **Read today (200, first read since Dec 18).** "Every missed call, DM, text, and form fill gets a reply in under 60 seconds, then gets followed up until they book." |
+| All student | joineat4life.com/xboxtoexec | **Read today (200, first read since Dec 18).** $9.95; "The Five Part System"; "Your First 90 Days". |
+| Booking link | cs-game-plan-call | **Loads (200)**, calendar "Free Game Plan Call". **Not confirmed:** whether Jan 4–8 is blocked and Jan 11 onward is open. The widget draws its dates in the browser and this session couldn't read them. Someone with GHL should look. |
+
+**Relative dates, read against the send date, not today:**
+- A1 and S2, "On November 10": a fixed date, reads right on Jan 4 and Jan 6.
+- A1, A-SUN, B1, "Twenty minutes in January": true on each send date.
+- A2, "in '27": right on Wed Jan 6.
+- A3, "next week": right only on Fri Jan 8 (means Jan 11–15).
+- S3, "It's the second Friday of January": Jan 1, 2027 is a Friday, so Jan 8 is the second. Right only on that date.
+- A-SUN "Quick Sunday one" and S-SUN "It's Sunday… Tonight": right on Sun Jan 10.
+- B1, "The year's a few days old": only true in Jan 4–10.
+- No deadline, offer or promo in any email, so nothing can expire before it sends.
+
+**Still open, none of it fixable from here:**
+- **Collision.** Nothing in Slack since Dec 28 says whether Daniel has his own emails loaded for Jan 4–10. GHL wasn't readable from this session.
+- **Training, Sun Jan 10.** Still no sign-up URL or confirmed time on file, so S-SUN still doesn't mention it.
+- **Sending address.** `SCHEDULE.md` (and the Friday routine's own prompt) say every email sends from chosen@mail.e4lmarketingdemos.com. This file's header says student emails send from chosen@mail.joineat4life.com (Chosen to Daniel, Dec 10; Daniel, Dec 28). Chosen needs to settle which one Abdullah is told.
